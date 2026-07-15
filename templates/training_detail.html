@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Training Detail · Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="section mb-4 d-flex justify-content-between align-items-start">
+    <div>
+        <h5>{{ training.name }}</h5>
+        <p class="text-muted">{{ training.description }}</p>
+    </div>
+    <div class="btn-group">
+        <a href="{% url 'training_edit' training.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+        <a href="{% url 'training_delete' training.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+        <a href="{% url 'training_toggle_active' training.pk %}" class="btn btn-outline-warning btn-sm">{% if training.is_active %}Deactivate{% else %}Activate{% endif %}</a>
+        <a href="{% url 'export_training_report' training.pk %}?format=csv" class="btn btn-outline-secondary btn-sm">CSV</a>
+        <a href="{% url 'export_training_report' training.pk %}?format=xlsx" class="btn btn-outline-secondary btn-sm">XLSX</a>
+        <a href="{% url 'export_training_report' training.pk %}?format=pdf" class="btn btn-outline-secondary btn-sm">PDF</a>
+    </div>
+</div>
+
+<div class="section">
+    <h5>Enrollment and Compliance</h5>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Status</th>
+                    <th>Completion %</th>
+                    <th>Batch</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.employee.name }}</td>
+                    <td>{{ record.status }}</td>
+                    <td>{{ record.completion_percentage }}</td>
+                    <td>{{ record.upload_batch.title }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-muted">No records found for this training.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

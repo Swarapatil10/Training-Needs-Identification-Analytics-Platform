@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Employee Detail · Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="section mb-4 d-flex justify-content-between align-items-start">
+    <div>
+        <h5>{{ employee.name }}</h5>
+        <p class="text-muted">{{ employee.designation }} | {{ employee.department }} | {{ employee.psa.name|default:'Unassigned PSA' }}</p>
+        <div class="row g-3">
+            <div class="col-md-4"><strong>Employee ID:</strong> {{ employee.employee_id }}</div>
+            <div class="col-md-4"><strong>T Number:</strong> {{ employee.t_number }}</div>
+            <div class="col-md-4"><strong>Compliance:</strong> {{ compliance }}%</div>
+        </div>
+    </div>
+    <div class="btn-group">
+        <a href="{% url 'employee_edit' employee.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+        <a href="{% url 'employee_delete' employee.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+    </div>
+</div>
+
+<div class="section">
+    <h5>Training Summary</h5>
+    <div class="row g-3 mb-3">
+        <div class="col"><strong>Completed</strong><p>{{ completed }}</p></div>
+        <div class="col"><strong>Pending</strong><p>{{ pending }}</p></div>
+        <div class="col"><strong>Overdue</strong><p>{{ overdue }}</p></div>
+        <div class="col"><strong>Compliance</strong><p>{{ compliance }}%</p></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Training</th>
+                    <th>Status</th>
+                    <th>Completion %</th>
+                    <th>Due Date</th>
+                    <th>Completion Date</th>
+                    <th>Batch</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in trainings %}
+                <tr>
+                    <td>{{ record.training.name }}</td>
+                    <td>{{ record.status }}</td>
+                    <td>{{ record.completion_percentage }}</td>
+                    <td>{{ record.due_date }}</td>
+                    <td>{{ record.completion_date }}</td>
+                    <td>{% if record.upload_batch %}{{ record.upload_batch.title }}{% else %}-{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted">No training records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="section mt-4">
+    <h5>Gap Analysis</h5>
+    <div class="table-responsive">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Training</th>
+                    <th>Status</th>
+                    <th>Completion %</th>
+                    <th>Batch</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in gap_records %}
+                <tr>
+                    <td>{{ record.training.name }}</td>
+                    <td>{{ record.status }}</td>
+                    <td>{{ record.completion_percentage }}</td>
+                    <td>{% if record.upload_batch %}{{ record.upload_batch.title }}{% else %}-{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-muted">No gaps found. All assigned trainings are complete.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

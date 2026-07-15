@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} · Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 border-0">
+            <h5 class="mb-0 fw-bold">{{ page_title }}</h5>
+            <p class="text-muted small mb-0">{{ page_subtitle }}</p>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {% if form.errors or formset.errors %}
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for subform in formset.forms %}
+                            {% for field in subform %}
+                                {% for error in field.errors %}
+                                    <li><strong>Assignment {{ forloop.parentloop.counter }} - {{ field.label }}:</strong> {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                
+                <div class="row g-3">
+                    {% for field in form %}
+                    <div class="col-md-6">
+                        {{ field.label_tag }}
+                        {{ field }}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-4">
+                    <h6 class="fw-bold">Employee Training Assignments</h6>
+                    {{ formset.management_form }}
+                    {% for subform in formset.forms %}
+                        <div class="card mb-3 p-3 bg-light border-0 shadow-xs">
+                            <div class="row g-3">
+                                {% for field in subform.visible_fields %}
+                                <div class="col-md-4">
+                                    {{ field.label_tag }}
+                                    {{ field }}
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if subform.can_delete %}
+                            <div class="form-check mt-2">
+                                {{ subform.DELETE }}
+                                <label class="form-check-label text-danger">Delete this assignment</label>
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button class="btn btn-primary">Save Employee</button>
+                    <a href="{% url 'shophead_employee_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

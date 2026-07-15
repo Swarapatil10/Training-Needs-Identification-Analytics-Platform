@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications · Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h3 class="fw-bold">Notifications</h3>
+            <p class="text-muted mb-0">Review system alerts, track message status, and broadcast new updates to Shop Heads.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title mb-0">Notification History</h5>
+                        <p class="small text-muted mb-0">Search by title, type, status, recipient, and date.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        {% if unread_notifications_count > 0 %}
+                        <a href="{% url 'mark_all_notifications_read' %}" class="btn btn-outline-secondary btn-sm">Mark all read</a>
+                        {% endif %}
+                        <a href="{% url 'notification_list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3 mb-4">
+                        <div class="col-sm-6 col-lg-4">
+                            <label class="form-label">Search</label>
+                            <input name="q" value="{{ filter_q }}" class="form-control" placeholder="Title or message" />
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <label class="form-label">Type</label>
+                            <select name="notification_type" class="form-select">
+                                <option value="">All types</option>
+                                {% for choice, label in create_form.fields.notification_type.choices %}
+                                <option value="{{ choice }}" {% if filter_notification_type == choice %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="">Any status</option>
+                                <option value="unread" {% if filter_status == 'unread' %}selected{% endif %}>Unread only</option>
+                                <option value="read" {% if filter_status == 'read' %}selected{% endif %}>Read only</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <label class="form-label">Recipient</label>
+                            <select name="recipient" class="form-select">
+                                <option value="">All recipients</option>
+                                {% for shop_head in shop_heads %}
+                                <option value="{{ shop_head.id }}" {% if filter_recipient == shop_head.id|stringformat:"s" %}selected{% endif %}>{{ shop_head.get_full_name|default:shop_head.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <label class="form-label">From</label>
+                            <input type="date" name="start_date" value="{{ filter_start_date }}" class="form-control" />
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <label class="form-label">Until</label>
+                            <input type="date" name="end_date" value="{{ filter_end_date }}" class="form-control" />
+                        </div>
+                        <div class="col-12 col-lg-4 d-flex gap-2 align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">Apply filters</button>
+                            <a href="{% url 'notification_list' %}" class="btn btn-outline-secondary w-100">Clear</a>
+                        </div>
+                    </form>
+
+                    <div class="list-group list-group-flush">
+                        {% for notification in notifications %}
+                        <div class="list-group-item p-3 {% if not notification.is_read %}notification-unread{% endif %}">
+                            <div class="d-flex align-items-start gap-3 notification-item">
+                                <div>
+                                    {% if notification.notification_type == 'Information' %}
+                                        <span class="notification-icon info"><i class="bi bi-info-circle"></i></span>
+                                    {% elif notification.notification_type == 'Reminder' %}
+                                        <span class="notification-icon reminder"><i class="bi bi-clock"></i></span>
+                                    {% elif notification.notification_type == 'Training' %}
+                                        <span class="notification-icon training"><i class="bi bi-journal-bookmark"></i></span>
+                                    {% elif notification.notification_type == 'Announcement' %}
+                                        <span class="notification-icon announcement"><i class="bi bi-megaphone"></i></span>
+                                    {% elif notification.notification_type == 'Warning' %}
+                                        <span class="notification-icon warning"><i class="bi bi-exclamation-triangle"></i></span>
+                                    {% else %}
+                                        <span class="notification-icon info"><i class="bi bi-bell"></i></span>
+                                    {% endif %}
+                                </div>
+                                <div class="notification-body">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div style="min-width:0;">
+                                            <h6 class="notification-title {% if not notification.is_read %}text-primary fw-semibold{% endif %}">{{ notification.title }}</h6>
+                                            <p class="notification-message text-truncate">{{ notification.message }}</p>
+                                            <div class="notification-meta">
+                                                {% if notification.sender %}{{ notification.sender.get_full_name|default:notification.sender.username }}{% else %}{{ notification.recipient_role|default:'System' }}{% endif %}
+                                                &middot; {{ notification.notification_type }}
+                                            </div>
+                                        </div>
+                                        <div class="text-end ms-3 text-muted small">
+                                            {{ notification.created_at|date:'M d, Y H:i' }}
+                                        </div>
+                                    </div>
+                                    <div class="mt-2 d-flex justify-content-between align-items-center">
+                                        <div>
+                                            {% if notification.priority == 'Low' %}
+                                                <span class="badge badge-priority-low px-2 py-1">Low</span>
+                                            {% elif notification.priority == 'Medium' %}
+                                                <span class="badge badge-priority-medium px-2 py-1">Medium</span>
+                                            {% elif notification.priority == 'High' %}
+                                                <span class="badge badge-priority-high px-2 py-1">High</span>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            {% if not notification.is_read %}
+                                                <a href="{% url 'read_notification' notification.pk %}?next={% url 'notification_list' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Mark Read</a>
+                                            {% endif %}
+                                            {% if can_manage_notifications %}
+                                            <form method="post" action="{% url 'delete_notification' notification.pk %}" class="d-inline ms-2">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="next" value="{% url 'notification_list' %}" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Delete</button>
+                                            </form>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-bell-slash fs-1 mb-3"></i>
+                            <h5 class="mb-1">No notifications found.</h5>
+                            <p class="small mb-0">Try changing your search filters or create a new alert.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            {% if notifications.has_other_pages %}
+            <nav aria-label="Notification pagination">
+                <ul class="pagination justify-content-center">
+                    {% if notifications.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ notifications.previous_page_number }}&q={{ filter_q }}&notification_type={{ filter_notification_type }}&recipient={{ filter_recipient }}&status={{ filter_status }}&start_date={{ filter_start_date }}&end_date={{ filter_end_date }}">Previous</a></li>
+                    {% endif %}
+                    {% for num in notifications.paginator.page_range %}
+                    <li class="page-item {% if notifications.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}&q={{ filter_q }}&notification_type={{ filter_notification_type }}&recipient={{ filter_recipient }}&status={{ filter_status }}&start_date={{ filter_start_date }}&end_date={{ filter_end_date }}">{{ num }}</a></li>
+                    {% endfor %}
+                    {% if notifications.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ notifications.next_page_number }}&q={{ filter_q }}&notification_type={{ filter_notification_type }}&recipient={{ filter_recipient }}&status={{ filter_status }}&start_date={{ filter_start_date }}&end_date={{ filter_end_date }}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+
+        {% if can_manage_notifications %}
+        <div class="col-xl-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-1">Create Notification</h5>
+                    <p class="small text-muted mb-0">Broadcast to all or send to selected Shop Heads.</p>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% if create_form.non_field_errors %}
+                        <div class="alert alert-danger mb-3">{{ create_form.non_field_errors }}</div>
+                        {% endif %}
+                        <div class="mb-3">
+                            {{ create_form.title.label_tag }}
+                            {{ create_form.title }}
+                            {% for error in create_form.title.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            {{ create_form.message.label_tag }}
+                            {{ create_form.message }}
+                            {% for error in create_form.message.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                {{ create_form.notification_type.label_tag }}
+                                {{ create_form.notification_type }}
+                                {% for error in create_form.notification_type.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-6">
+                                {{ create_form.priority.label_tag }}
+                                {{ create_form.priority }}
+                                {% for error in create_form.priority.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            {{ create_form.recipient_scope.label_tag }}
+                            {{ create_form.recipient_scope }}
+                            {% for error in create_form.recipient_scope.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            {{ create_form.recipients.label_tag }}
+                            {{ create_form.recipients }}
+                            <div class="form-text">Select registered users when "Selected Users" is chosen.</div>
+                            {% for error in create_form.recipients.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            {{ create_form.psa.label_tag }}
+                            {{ create_form.psa }}
+                            <div class="form-text">Choose a PSA to target users assigned to that PSA.</div>
+                            {% for error in create_form.psa.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            {{ create_form.expires_at.label_tag }}
+                            {{ create_form.expires_at }}
+                            {% for error in create_form.expires_at.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Send notification</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

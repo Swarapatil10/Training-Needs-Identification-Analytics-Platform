@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Attendance - Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-upload"></i> Upload Attendance</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-4 d-flex flex-wrap gap-2">
+                        <a href="{% url 'attendance_template_download' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-download"></i> Download Attendance Template
+                        </a>
+                        <a href="{% url 'attendance_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-eye"></i> View Attendance Data
+                        </a>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data" class="form-horizontal">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                        {% endif %}
+
+                        {% for field in form %}
+                        {% if field.name == 'file' %}
+                        <div class="mb-3">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% if field.errors %}
+                            <small class="d-block text-danger mt-1">
+                                {% for error in field.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </small>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+
+                        <div class="mb-3">
+                            <label for="id_batch_name" class="form-label">Batch Name</label>
+                            {{ form.batch_name }}
+                            {% if form.batch_name.errors %}
+                            <small class="d-block text-danger mt-1">
+                                {% for error in form.batch_name.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </small>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_upload_year" class="form-label">Upload Year</label>
+                            {{ form.upload_year }}
+                            {% if form.upload_year.errors %}
+                            <small class="d-block text-danger mt-1">
+                                {% for error in form.upload_year.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </small>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_uploaded_by" class="form-label">Uploaded By</label>
+                            {{ form.uploaded_by }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_upload_date" class="form-label">Upload Date</label>
+                            {{ form.upload_date }}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-upload"></i> Upload
+                            </button>
+                            <a href="{% url 'attendance_list' %}" class="btn btn-secondary">
+                                <i class="bi bi-list"></i> View Attendance
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

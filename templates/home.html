@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard · Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-3 mb-4">
+        <!-- Row 1 -->
+        <div class="col">
+            <div class="dashboard-card shadow-sm border-0 p-4 h-100">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted">Total Employees</span>
+                        <h3 class="mt-2 mb-0">{{ total_employees }}</h3>
+                    </div>
+                    <div class="dashboard-icon bg-primary text-white">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="dashboard-card shadow-sm border-0 p-4 h-100">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted">Total PSA</span>
+                        <h3 class="mt-2 mb-0">{{ total_psas }}</h3>
+                    </div>
+                    <div class="dashboard-icon bg-info text-white">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="col">
+            <div class="dashboard-card shadow-sm border-0 p-4 h-100">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted">Total Training Programs</span>
+                        <h3 class="mt-2 mb-0">{{ total_trainings }}</h3>
+                    </div>
+                    <div class="dashboard-icon bg-success text-white">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="dashboard-card shadow-sm border-0 p-4 h-100">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted">Total Training Assignments</span>
+                        <h3 class="mt-2 mb-0">{{ total_training_assignments }}</h3>
+                    </div>
+                    <div class="dashboard-icon bg-info text-white">
+                        <i class="bi bi-briefcase-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="dashboard-card shadow-sm border-0 p-4 h-100">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted">Completed Trainings</span>
+                        <h3 class="mt-2 mb-0">{{ completed_trainings }}</h3>
+                    </div>
+                    <div class="dashboard-icon bg-success text-white">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="dashboard-card shadow-sm border-0 p-4 h-100">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted">Pending Trainings</span>
+                        <h3 class="mt-2 mb-0">{{ pending_trainings }}</h3>
+                    </div>
+                    <div class="dashboard-icon bg-danger text-white">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="col">
+            <div class="dashboard-card shadow-sm border-0 p-4 h-100">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <span class="text-muted">Not Assigned Trainings</span>
+                        <h3 class="mt-2 mb-0">{{ not_assigned_trainings }}</h3>
+                    </div>
+                    <div class="dashboard-icon bg-secondary text-white">
+                        <i class="bi bi-dash-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <form method="get" class="row g-3 align-items-end">
+                        <div class="col-lg-2 col-md-6">
+                            <label class="form-label">Training</label>
+                            <select id="trainingFilter" name="training" class="form-select">
+                                <option value="">All Trainings</option>
+                                {% for training in trainings %}
+                                <option value="{{ training.pk }}" {% if selected_training == training.pk|stringformat:'s' %}selected{% endif %}>{{ training.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-lg-2 col-md-6">
+                            <label class="form-label">Employee</label>
+                            <select id="employeeFilter" name="employee" class="form-select">
+                                <option value="">All Employees</option>
+                                {% for employee in employees %}
+                                <option value="{{ employee.pk }}" {% if selected_employee == employee.pk|stringformat:'s' %}selected{% endif %}>{{ employee.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-lg-2 col-md-6">
+                            <label class="form-label">PSA</label>
+                            <select id="psaFilter" name="psa" class="form-select">
+                                <option value="">All PSAs</option>
+                                {% for psa in psas %}
+                                <option value="{{ psa.pk }}" {% if selected_psa == psa.pk|stringformat:'s' %}selected{% endif %}>{{ psa.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-lg-2 col-md-6">
+                            <label class="form-label">Status</label>
+                            <select id="statusFilter" name="status" class="form-select">
+                                <option value="" {% if selected_status == '' %}selected{% endif %}>All</option>
+                                <option value="Completed" {% if selected_status == 'Completed' %}selected{% endif %}>Completed</option>
+                                <option value="Pending" {% if selected_status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="Not Assigned" {% if selected_status == 'Not Assigned' %}selected{% endif %}>Not Assigned</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-2 col-md-6">
+                            <label class="form-label">From Year</label>
+                            <select id="fromYearFilter" name="from_year" class="form-select">
+                                <option value="">All Years</option>
+                                {% for year in available_years %}
+                                <option value="{{ year }}" {% if selected_from_year == year|stringformat:'s' %}selected{% endif %}>{{ year }}-{{ year|add:"1"|stringformat:"s"|slice:"-2:" }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-lg-2 col-md-6">
+                            <label class="form-label">To Year</label>
+                            <select id="toYearFilter" name="to_year" class="form-select">
+                                <option value="">All Years</option>
+                                {% for year in available_years %}
+                                <option value="{{ year }}" {% if selected_to_year == year|stringformat:'s' %}selected{% endif %}>{{ year }}-{{ year|add:"1"|stringformat:"s"|slice:"-2:" }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-lg-2 col-md-12 d-flex flex-column gap-2">
+                            <button type="submit" class="btn btn-primary">Apply</button>
+                            <a href="{% url 'home' %}" class="btn btn-secondary">Reset</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-12">
+            <div class="card analytics-card h-100 shadow-sm border-0">
+                <div class="card-header bg-white border-bottom">
+                    <h6 class="mb-0">Training Status Distribution</h6>
+                </div>
+                <div class="card-body py-4">
+                    <div style="max-width: 450px; margin: 0 auto;">
+                        <canvas id="statusPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">Quick Access</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'employee_list' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-people"></i> Employee Management
+                        </a>
+                        <a href="{% url 'training_list' %}" class="btn btn-outline-success">
+                            <i class="bi bi-journal-bookmark"></i> Training Management
+                        </a>
+                        <a href="{% url 'upload_history' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-upload"></i> Upload History
+                        </a>
+                        <a href="{% url 'report_list' %}" class="btn btn-outline-info">
+                            <i class="bi bi-file-earmark-text"></i> Reports
+                        </a>
+                        <a href="{% url 'attendance_upload' %}" class="btn btn-outline-danger">
+                            <i class="bi bi-cloud-upload"></i> Attendance Upload
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const selectors = ['#trainingFilter', '#employeeFilter', '#psaFilter', '#statusFilter', '#fromYearFilter', '#toYearFilter'];
+        selectors.forEach(function(selector) {
+            const element = document.querySelector(selector);
+            if (element && !element.dataset.choicesInitialized) {
+                try {
+                    new Choices(element, {
+                        searchEnabled: true,
+                        shouldSort: false,
+                        searchPlaceholderValue: 'Type to search...',
+                        itemSelectText: '',
+                    });
+                    element.dataset.choicesInitialized = '1';
+                } catch (e) {
+                    console.warn('Choices init failed', e);
+                }
+            }
+        });
+
+        const statusPieCanvas = document.getElementById('statusPieChart');
+        if (statusPieCanvas) {
+            const statusPieCtx = statusPieCanvas.getContext('2d');
+                    new Chart(statusPieCtx, {
+                type: 'pie',
+                data: {
+                    labels: {{ status_pie_labels|safe }},
+                    datasets: [{
+                        data: {{ status_pie_values|safe }},
+                        backgroundColor: [
+                            // Completed - Green
+                            'rgba(34, 197, 94, 0.85)',
+                            // Pending - Red
+                            'rgba(239, 68, 68, 0.85)',
+                            // Not Assigned - Yellow
+                            'rgba(245, 158, 11, 0.85)'
+                        ],
+                        borderWidth: 0,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+    });
+    
+</script>
+{% endblock %}
+{% endblock %}

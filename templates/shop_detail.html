@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}{{ shop.name }} - Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>{{ shop.name }}</h2>
+            <p class="text-muted">{{ shop.description }}</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'shop_edit' shop.pk %}" class="btn btn-info">Edit Shop</a>
+            <a href="{% url 'analytics_shop' shop.pk %}" class="btn btn-warning">Analytics</a>
+            <a href="{% url 'shop_list' %}" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h6 class="card-title text-muted">SubShops</h6>
+                    <h3 class="text-primary">{{ subshop_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h6 class="card-title text-muted">Employees</h6>
+                    <h3 class="text-info">{{ employee_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h6 class="card-title text-muted">Compliance</h6>
+                    <h3 class="text-success">{{ shop.compliance_percentage }}%</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h6 class="card-title text-muted">Trainings</h6>
+                    <h3 class="text-warning">{{ shop.total_trainings }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-diagram-3"></i> SubShops</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for subshop in subshops %}
+                    <a href="{% url 'subshop_detail' subshop.pk %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ subshop.name }}</strong>
+                                <br>
+                                <small class="text-muted">{{ subshop.employee_count }} employees</small>
+                            </div>
+                            <span class="badge bg-success">{{ subshop.compliance_percentage }}%</span>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="list-group-item">
+                        <p class="mb-0 text-muted">No subshops yet</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-people"></i> Employees</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>T Number</th>
+                                <th>Name</th>
+                                <th>SubShop</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for employee in employees|slice:":10" %}
+                            <tr>
+                                <td><small>{{ employee.t_number }}</small></td>
+                                <td>
+                                    <a href="{% url 'employee_detail' employee.pk %}">
+                                        {{ employee.name|truncatewords:2 }}
+                                    </a>
+                                </td>
+                                <td><small>{{ employee.subshop.name }}</small></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">No employees</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

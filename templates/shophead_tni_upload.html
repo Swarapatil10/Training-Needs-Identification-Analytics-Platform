@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Shop Data · Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 border-0">
+            <h5 class="mb-0 fw-bold">Upload Shop Data (TNI)</h5>
+            <p class="text-muted small mb-0">Upload a training assignments sheet. The entire batch will enter a pending review state.</p>
+        </div>
+        <div class="card-body">
+            <div class="mb-4 d-flex flex-wrap gap-2">
+                <a href="{% url 'shophead_attendance_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-eye"></i> View Trainings Data
+                </a>
+            </div>
+            <div class="row">
+                <div class="col-lg-6">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <li>{{ field.label }}: {{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Batch Title</label>
+                            {{ form.original_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Upload Year</label>
+                            {{ form.upload_year }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">File (Excel or CSV)</label>
+                            {{ form.file }}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-cloud-upload"></i> Upload & Process</button>
+                        <a href="{% url 'shophead_attendance_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </form>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card bg-light border-0 p-3">
+                        <h6 class="fw-bold">Ingestion Guidelines</h6>
+                        <p class="small text-muted mb-2">Please ensure your file follows the standard TNI format with Employee T_No and Training Names as columns.</p>
+                        <div class="alert alert-warning small mb-0 py-2 border-0">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <strong>Data Boundaries Enforced:</strong> All employees in the file must belong to your assigned shop(s). The upload will be pending Administrator approval.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

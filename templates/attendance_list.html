@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance - Tata Motors TNI{% endblock %}
+
+{% block content %}
+<meta name="csrf-token" content="{{ csrf_token }}">
+<div class="container-fluid px-4 py-3">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form method="get" class="input-group">
+                <input type="text" class="form-control" name="q" placeholder="Search attendance..." value="{{ query }}">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </form>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'attendance_upload' %}" class="btn btn-success">
+                <i class="bi bi-upload"></i> Upload Attendance
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12 text-end mb-3">
+            <form method="get" class="d-inline">
+                <input type="hidden" name="q" value="{{ query }}">
+                <input type="hidden" name="sort" value="{{ sort_by }}">
+                <input type="hidden" name="direction" value="{{ direction }}">
+                <button class="btn btn-outline-success" type="submit" name="download" value="1">
+                    <i class="bi bi-download"></i> Download Excel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">Attendance Summary</h6>
+                    <canvas id="attendanceStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h6 class="card-title mb-3">Totals</h6>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1">Completed</h5>
+                            <h3 id="attendanceCompletedCount" class="text-success">{{ completed_count }}</h3>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Pending</h5>
+                            <h3 id="attendancePendingCount" class="text-danger">{{ pending_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th><a href="?q={{ query }}&sort=t_number&direction={% if sort_by == 't_number' and direction == 'asc' %}desc{% else %}asc{% endif %}">T Number</a></th>
+                        <th><a href="?q={{ query }}&sort=employee_name&direction={% if sort_by == 'employee_name' and direction == 'asc' %}desc{% else %}asc{% endif %}">Employee Name</a></th>
+                        <th><a href="?q={{ query }}&sort=training_name&direction={% if sort_by == 'training_name' and direction == 'asc' %}desc{% else %}asc{% endif %}">Training Name</a></th>
+                        <th><a href="?q={{ query }}&sort=training_date&direction={% if sort_by == 'training_date' and direction == 'asc' %}desc{% else %}asc{% endif %}">Date</a></th>
+                        <th><a href="?q={{ query }}&sort=attendance_status&direction={% if sort_by == 'attendance_status' and direction == 'asc' %}desc{% else %}asc{% endif %}">Status</a></th>
+                        <th><a href="?q={{ query }}&sort=location&direction={% if sort_by == 'location' and direction == 'asc' %}desc{% else %}asc{% endif %}">Location</a></th>
+                        <th><a href="?q={{ query }}&sort=duration_hours&direction={% if sort_by == 'duration_hours' and direction == 'asc' %}desc{% else %}asc{% endif %}">Duration</a></th>
+                        <th><a href="?q={{ query }}&sort=trainer_name&direction={% if sort_by == 'trainer_name' and direction == 'asc' %}desc{% else %}asc{% endif %}">Trainer</a></th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in attendance %}
+                    <tr data-attendance-id="{{ record.id }}">
+                        <td>{{ record.employee.t_number }}</td>
+                        <td>{{ record.employee.name }}</td>
+                        <td>{{ record.training.name }}</td>
+                        <td>{{ record.training_date|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="badge bg-{{ record.status_badge_class }} status-text">{{ record.normalized_status }}</span>
+                            <select class="form-select form-select-sm d-none status-input" aria-label="Status">
+                                <option value="Completed" {% if record.normalized_status == 'Completed' %}selected{% endif %}>Completed</option>
+                                <option value="Pending" {% if record.normalized_status == 'Pending' %}selected{% endif %}>Pending</option>
+                            </select>
+                        </td>
+                        <td>
+                            <span class="location-text">{{ record.location|default:'-' }}</span>
+                            <input type="text" class="form-control form-control-sm d-none location-input" value="{{ record.location }}">
+                        </td>
+                        <td>
+                            <span class="duration-text">{{ record.duration_hours }} hrs</span>
+                            <input type="number" step="0.5" class="form-control form-control-sm d-none duration-input" value="{{ record.duration_hours }}">
+                        </td>
+                        <td>
+                            <span class="trainer-text">{{ record.trainer_name }}</span>
+                            <input type="text" class="form-control form-control-sm d-none trainer-input" value="{{ record.trainer_name }}">
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group" aria-label="Attendance actions">
+                                <button type="button" class="btn btn-sm btn-outline-primary edit-btn">Edit</button>
+                                <button type="button" class="btn btn-sm btn-success save-btn d-none">Save</button>
+                                <button type="button" class="btn btn-sm btn-secondary cancel-btn d-none">Cancel</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-4 text-muted">No attendance records found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1&q={{ query }}">First</a>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active">
+                <span class="page-link">{{ num }}</span>
+            </li>
+            {% else %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ num }}&q={{ query }}">{{ num }}</a>
+            </li>
+            {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}">Next</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const canvas = document.getElementById('attendanceStatusChart');
+        if (canvas) {
+            const attendanceCtx = canvas.getContext('2d');
+            window._charts = window._charts || {};
+            if (window._charts.attendanceStatusChart) {
+                try { window._charts.attendanceStatusChart.destroy(); } catch (e) { console.warn(e); }
+            }
+            window._charts.attendanceStatusChart = new Chart(attendanceCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Pending'],
+                    datasets: [{
+                        data: [{{ completed_count }}, {{ pending_count }}],
+                        backgroundColor: ['rgba(40, 167, 69, 0.85)', 'rgba(220, 53, 69, 0.85)'],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                document.cookie.split(';').forEach(function(cookie) {
+                    const cookiePair = cookie.trim().split('=');
+                    if (cookiePair[0] === name) {
+                        cookieValue = decodeURIComponent(cookiePair[1]);
+                    }
+                });
+            }
+            return cookieValue;
+        }
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || getCookie('csrftoken') || '';
+
+        function toggleEditMode(row, editing) {
+            row.querySelector('.status-text').classList.toggle('d-none', editing);
+            row.querySelector('.status-input').classList.toggle('d-none', !editing);
+            row.querySelector('.duration-text').classList.toggle('d-none', editing);
+            row.querySelector('.duration-input').classList.toggle('d-none', !editing);
+            row.querySelector('.trainer-text').classList.toggle('d-none', editing);
+            row.querySelector('.trainer-input').classList.toggle('d-none', !editing);
+            row.querySelector('.location-text').classList.toggle('d-none', editing);
+            row.querySelector('.location-input').classList.toggle('d-none', !editing);
+            row.querySelector('.edit-btn').classList.toggle('d-none', editing);
+            row.querySelector('.save-btn').classList.toggle('d-none', !editing);
+            row.querySelector('.cancel-btn').classList.toggle('d-none', !editing);
+        }
+
+        function restoreRowValues(row) {
+            row.querySelector('.status-input').value = row.dataset.originalStatus;
+            row.querySelector('.duration-input').value = row.dataset.originalDuration;
+            row.querySelector('.trainer-input').value = row.dataset.originalTrainer;
+            row.querySelector('.location-input').value = row.dataset.originalLocation;
+        }
+
+        function updateSummaryCounts(previousStatus, newStatus) {
+            const completedCountEl = document.getElementById('attendanceCompletedCount');
+            const pendingCountEl = document.getElementById('attendancePendingCount');
+            if (!completedCountEl || !pendingCountEl) return;
+
+            const completedCount = parseInt(completedCountEl.textContent, 10) || 0;
+            const pendingCount = parseInt(pendingCountEl.textContent, 10) || 0;
+
+            if (previousStatus === 'Completed' && newStatus === 'Pending') {
+                completedCountEl.textContent = Math.max(0, completedCount - 1);
+                pendingCountEl.textContent = pendingCount + 1;
+            } else if (previousStatus === 'Pending' && newStatus === 'Completed') {
+                pendingCountEl.textContent = Math.max(0, pendingCount - 1);
+                completedCountEl.textContent = completedCount + 1;
+            }
+
+            if (window._charts && window._charts.attendanceStatusChart) {
+                const chart = window._charts.attendanceStatusChart;
+                chart.data.datasets[0].data = [
+                    parseInt(completedCountEl.textContent, 10) || 0,
+                    parseInt(pendingCountEl.textContent, 10) || 0,
+                ];
+                chart.update();
+            }
+        }
+
+        function setRowValues(row, result) {
+            row.querySelector('.status-text').textContent = result.attendance_status;
+            row.querySelector('.status-text').className = 'badge bg-' + (result.attendance_status === 'Completed' ? 'success' : 'danger') + ' status-text';
+            row.querySelector('.duration-text').textContent = result.duration_hours + ' hrs';
+            row.querySelector('.trainer-text').textContent = result.trainer_name || '-';
+            row.querySelector('.location-text').textContent = result.location || '-';
+            row.querySelector('.duration-input').value = result.duration_hours;
+            row.querySelector('.trainer-input').value = result.trainer_name;
+            row.querySelector('.location-input').value = result.location;
+        }
+
+        document.querySelectorAll('tr[data-attendance-id]').forEach(function(row) {
+            const editBtn = row.querySelector('.edit-btn');
+            const saveBtn = row.querySelector('.save-btn');
+            const cancelBtn = row.querySelector('.cancel-btn');
+
+            if (!editBtn || !saveBtn || !cancelBtn) return;
+
+            editBtn.addEventListener('click', function() {
+                row.dataset.originalStatus = row.querySelector('.status-input').value;
+                row.dataset.originalDuration = row.querySelector('.duration-input').value;
+                row.dataset.originalTrainer = row.querySelector('.trainer-input').value;
+                row.dataset.originalLocation = row.querySelector('.location-input').value;
+                toggleEditMode(row, true);
+            });
+
+            cancelBtn.addEventListener('click', function() {
+                restoreRowValues(row);
+                toggleEditMode(row, false);
+            });
+
+            saveBtn.addEventListener('click', function() {
+                const attendanceId = row.dataset.attendanceId;
+                const payload = {
+                    attendance_status: row.querySelector('.status-input').value,
+                    duration_hours: row.querySelector('.duration-input').value,
+                    trainer_name: row.querySelector('.trainer-input').value,
+                    location: row.querySelector('.location-input').value,
+                };
+
+                fetch(`/attendance/update/${attendanceId}/`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken,
+                    },
+                    body: JSON.stringify(payload),
+                })
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(result) {
+                    if (!result.success) {
+                        alert(result.error || 'Could not save attendance changes.');
+                        return;
+                    }
+                    updateSummaryCounts(row.dataset.originalStatus, result.attendance_status);
+                    setRowValues(row, result);
+                    toggleEditMode(row, false);
+                })
+                .catch(function(error) {
+                    console.error(error);
+                    alert(error && error.message ? error.message : 'Could not save attendance changes.');
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}

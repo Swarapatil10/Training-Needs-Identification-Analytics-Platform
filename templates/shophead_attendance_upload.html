@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load tz %}
+
+{% block title %}Upload History{% endblock %}
+
+{% block content %}
+
+<div class="section">
+    <h4>Upload Training Data</h4>
+
+    <form method="post" enctype="multipart/form-data" action="">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            {{ form.original_name.label_tag }}
+            {{ form.original_name }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.upload_year.label_tag }}
+            {{ form.upload_year }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.file.label_tag }}
+            {{ form.file }}
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Upload File
+        </button>
+    </form>
+</div>
+
+<br>
+
+<div class="section">
+    <h4>Upload History</h4>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>File Name</th>
+                <th>Upload Year</th>
+                <th>Upload Date</th>
+                <th>Record Count</th>
+                <th>Status</th>
+                <th>Approval</th>
+                <th>Uploaded By</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for batch in batches %}
+                {% for file in batch.uploaded_files.all %}
+                <tr>
+                    <td>
+                        <strong>{{ file.original_name }}</strong>
+                        <div class="small text-muted">Batch: {{ batch.title }}</div>
+                    </td>
+                    <td>{{ batch.get_financial_year }}</td>
+                    <td>{{ file.uploaded_at|localtime|date:"M d, Y H:i" }}</td>
+                    <td>{{ file.record_count }}</td>
+                    <td>
+                        {% if batch.status == 'Completed' %}
+                            <span class="badge bg-success">{{ batch.status }}</span>
+                        {% elif batch.status == 'Processing' %}
+                            <span class="badge bg-info">{{ batch.status }}</span>
+                        {% elif batch.status == 'Failed' %}
+                            <span class="badge bg-danger">{{ batch.status }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ batch.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if batch.approval_status == 'Approved' %}
+                            <span class="badge bg-success">Approved</span>
+                        {% elif batch.approval_status == 'Rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                            {% if batch.remarks %}
+                            <div class="small text-danger mt-1">Remarks: {{ batch.remarks }}</div>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pending Approval</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ file.uploaded_by.username|default:'-' }}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            {% if batch.approval_status == 'Pending' %}
+                                {% if request.user.is_superuser or request.user.profile.role == 'Admin' or request.user.profile.role == 'HR' or request.user.profile.role == 'HR Admin' %}
+                                    <form method="post" action="{% url 'approve_upload' batch.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-success" title="Approve Batch">
+                                            <i class="bi bi-check-circle"></i> Approve
+                                        </button>
+                                    </form>
+                                    <button class="btn btn-outline-danger" title="Reject Batch" onclick="let rem = prompt('Enter remarks for rejection:'); if (rem) { let f = document.getElementById('reject-form-{{ batch.pk }}'); f.querySelector('input[name=remarks]').value = rem; f.submit(); }">
+                                        <i class="bi bi-x-circle"></i> Reject
+                                    </button>
+                                    <form id="reject-form-{{ batch.pk }}" method="post" action="{% url 'reject_upload' batch.pk %}" class="d-none">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="remarks" value="">
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+
+                            {% if batch.status == 'Completed' and batch.analytics_snapshot %}
+                                <a href="{% url 'view_upload_analytics' batch.pk %}" class="btn btn-outline-primary" title="View historical analytics for this upload">
+                                    <i class="bi bi-graph-up"></i> View Analytics
+                                </a>
+                            {% else %}
+                                <button class="btn btn-outline-primary" disabled title="Analytics available after upload is completed">
+                                    <i class="bi bi-graph-up"></i> View Analytics
+                                </button>
+                            {% endif %}
+                            
+                            <a href="{% url 'upload_preview' batch.pk file.pk %}" class="btn btn-outline-info" title="Preview this file">
+                                <i class="bi bi-eye"></i> Preview
+                            </a>
+                            <a href="{% url 'download_updated_excel' batch.pk file.pk %}" class="btn btn-outline-success" title="Download the updated Excel workbook for this upload">
+                                <i class="bi bi-download"></i> Download Updated Excel
+                            </a>
+                            
+                            <form method="post" action="{% url 'upload_delete' batch.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger" title="Delete this upload and its analytics" onclick="return confirm('Delete this upload batch and all associated analytics? This cannot be undone.')">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        No files in this batch
+                    </td>
+                </tr>
+                {% endfor %}
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center text-muted py-4">
+                    No uploads found. Upload a file to get started.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<br>
+
+<!-- Info Section -->
+<div class="alert alert-info" role="alert">
+    <i class="bi bi-info-circle"></i>
+    <strong>Historical Analytics</strong> - Once an upload is completed, you can view the historical analytics generated from that specific upload.
+    This provides a snapshot of the data at the time of upload, separate from the current dashboard analytics.
+</div>
+
+{% endblock %}

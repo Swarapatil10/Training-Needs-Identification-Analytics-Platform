@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Employee · Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="section">
+    <h5>Confirm Delete</h5>
+    <p>Are you sure you want to delete <strong>{{ employee.name }}</strong>?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-danger">Delete</button>
+        <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

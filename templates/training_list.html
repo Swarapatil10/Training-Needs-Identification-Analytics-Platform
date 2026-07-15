@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Trainings - Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form method="get" class="input-group">
+                <input type="text" class="form-control" name="q" placeholder="Search trainings..." value="{{ query }}">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </form>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'training_create' %}" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Add Training
+            </a>
+        </div>
+    </div>
+
+    <!-- Training Cards or Table -->
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Training Name</th>
+                        <th>Category</th>
+                        <th>Duration</th>
+                        <th>Validity</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for training in trainings %}
+                    <tr>
+                        <td>
+                            <strong>{{ training.name }}</strong>
+                            <br>
+                            <small class="text-muted">{{ training.description|truncatewords:15 }}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ training.category }}</span>
+                        </td>
+                        <td>{{ training.duration_hours }} hrs</td>
+                        <td>{{ training.validity_period }} days</td>
+                        <td>
+                            {% if training.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'training_edit' training.pk %}" class="btn btn-sm btn-outline-info" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'training_delete' training.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No trainings found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1&q={{ query }}">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}">Previous</a>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active">
+                <span class="page-link">{{ num }}</span>
+            </li>
+            {% else %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ num }}&q={{ query }}">{{ num }}</a>
+            </li>
+            {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&q={{ query }}">Last</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-header bg-light">
+            <h6 class="mb-0">Training Assignments</h6>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Employee</th>
+                        <th>Employee ID</th>
+                        <th>Trainings</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in assignment_employees %}
+                    <tr>
+                        <td>{{ employee.name }}</td>
+                        <td>{{ employee.t_number }}</td>
+                        <td>
+                            {% if show_trainings %}
+                            <ul class="mb-0">
+                                {% for training_record in employee.training_records.all %}
+                                <li class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        {{ training_record.training.name }}
+                                        {% if training_record.status %}
+                                            &nbsp; <small class="text-muted">({{ training_record.status }})</small>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'employee_edit' employee.pk %}#training-{{ training_record.pk }}" class="btn btn-sm btn-outline-primary" title="Edit assignment">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'training_edit' training_record.training.pk %}" class="btn btn-sm btn-outline-secondary" title="Edit training">
+                                            <i class="bi bi-journal-text"></i>
+                                        </a>
+                                    </div>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if show_trainings %}
+                                <a href="?assignment_page={{ assignments_page_obj.number }}" class="btn btn-sm btn-outline-secondary">Hide Trainings</a>
+                            {% else %}
+                                <a href="?q={{ employee.t_number|urlencode }}&assignment_page={{ assignments_page_obj.number }}" class="btn btn-sm btn-outline-primary">Show Trainings</a>
+                            {% endif %}
+                            <a href="{% url 'employee_edit' employee.pk %}" class="btn btn-sm btn-outline-info ms-1">Edit Assignments</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center py-4 text-muted">No training assignments found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if assignments_page_obj.has_other_pages %}
+        <div class="card-footer bg-white border-top-0">
+            <nav aria-label="Training assignment page navigation">
+                <ul class="pagination pagination-sm justify-content-center mb-0">
+                    {% for num in assignments_page_range %}
+                        {% if num == '...' or num == '…' %}
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% elif assignments_page_obj.number == num %}
+                            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% else %}
+                            <li class="page-item"><a class="page-link" href="?assignment_page={{ num }}{% if query %}&q={{ query }}{% endif %}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if assignments_page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?assignment_page={{ assignments_page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?assignment_page={{ assignments_page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">Last</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% load tz %}
+
+{% block title %}Attendance Data | Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <!-- Header Section -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-1"><i class="bi bi-calendar2-event text-info"></i> Attendance Records</h4>
+            <p class="text-muted small mb-0">View uploaded attendance data for your organization.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'user_attendance_upload' %}" class="btn btn-success btn-sm">
+                <i class="bi bi-cloud-arrow-up"></i> Upload Attendance
+            </a>
+            <button class="btn btn-outline-success btn-sm" onclick="downloadExcel()">
+                <i class="bi bi-download"></i> Download Excel
+            </button>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3">
+                <div class="col-md-9">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" name="q" placeholder="Search by Employee Name, T Number, or Training..." value="{{ query }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+                <div class="card-body p-4">
+                    <h6 class="card-title text-muted fw-semibold mb-3"><i class="bi bi-graph-up text-secondary"></i> Attendance Summary</h6>
+                    <div style="height: 200px;">
+                        <canvas id="attendanceChart" data-completed="{{ completed_count }}" data-pending="{{ pending_count }}"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+                <div class="card-body p-4">
+                    <h6 class="card-title text-muted fw-semibold mb-3"><i class="bi bi-percent text-secondary"></i> Totals</h6>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="p-3 bg-success bg-opacity-10 rounded-3 mb-3">
+                                <h4 class="text-success fw-bold mb-1">{{ completed_count }}</h4>
+                                <p class="text-muted small mb-0">Completed</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-danger bg-opacity-10 rounded-3 mb-3">
+                                <h4 class="text-danger fw-bold mb-1">{{ pending_count }}</h4>
+                                <p class="text-muted small mb-0">Pending</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-table text-secondary"></i> Attendance Details</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">T Number</th>
+                        <th>Employee Name</th>
+                        <th>PSA</th>
+                        <th>Grade</th>
+                        <th>Training Name</th>
+                        <th>Training Date</th>
+                        <th>Status</th>
+                        <th>Duration</th>
+                        <th class="pe-4">Trainer</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in attendance %}
+                    <tr>
+                        <td class="ps-4">
+                            <span class="fw-medium text-dark">{{ record.employee.t_number }}</span>
+                        </td>
+                        <td>
+                            <span class="text-dark">{{ record.employee.name }}</span>
+                        </td>
+                        <td>
+                            <span class="text-muted small">{{ record.employee.psa|default:"N/A" }}</span>
+                        </td>
+                        <td>
+                            <span class="text-muted small">{{ record.employee.grade|default:"N/A" }}</span>
+                        </td>
+                        <td>
+                            <span class="text-dark">{{ record.training.name }}</span>
+                        </td>
+                        <td>
+                            <span class="text-muted small">{{ record.training_date|date:"M d, Y" }}</span>
+                        </td>
+                        <td>
+                            {% if record.attendance_status == 'Completed' %}
+                                <span class="badge bg-success-subtle text-success py-1 px-2.5 rounded-pill fw-medium">Completed</span>
+                            {% elif record.attendance_status == 'Pending' %}
+                                <span class="badge bg-warning-subtle text-warning py-1 px-2.5 rounded-pill fw-medium">Pending</span>
+                            {% else %}
+                                <span class="badge bg-light text-dark py-1 px-2.5 rounded-pill fw-medium">{{ record.attendance_status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="text-muted small">{{ record.duration_hours|default:"—" }} hrs</span>
+                        </td>
+                        <td class="pe-4">
+                            <span class="text-muted small">{{ record.trainer_name|default:"N/A" }}</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-2 d-block mb-3"></i>
+                            No attendance records found. Try uploading attendance data.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">Previous</a>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">Last</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+<!-- Chart.js for statistics -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Attendance Status Chart
+    const chartCanvas = document.getElementById('attendanceChart');
+    if (chartCanvas) {
+        const completed = parseInt(chartCanvas.dataset.completed) || 0;
+        const pending = parseInt(chartCanvas.dataset.pending) || 0;
+        
+        new Chart(chartCanvas, {
+            type: 'doughnut',
+            data: {
+                labels: ['Completed', 'Pending'],
+                datasets: [{
+                    data: [completed, pending],
+                    backgroundColor: ['#28a745', '#ffc107'],
+                    borderColor: ['#fff', '#fff'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+
+    // Download Excel function
+    function downloadExcel() {
+        const query = new URLSearchParams(window.location.search).get('q') || '';
+        const url = new URL(window.location.href);
+        url.searchParams.set('download', '1');
+        window.location.href = url.toString();
+    }
+</script>
+{% endblock %}

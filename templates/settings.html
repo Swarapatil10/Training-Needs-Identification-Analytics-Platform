@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings · Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="section">
+    <h5>Account Settings</h5>
+    <p class="text-muted">Manage your profile and password settings for secure access to the analytics portal.</p>
+    <div class="row mt-4">
+        <div class="col-md-6 mb-3">
+            <div class="card-box p-4 h-100">
+                <h6>Profile</h6>
+                <p>{{ request.user.get_full_name }}<br>{{ request.user.email }}</p>
+                <a href="{% url 'profile' %}" class="btn btn-secondary btn-sm">Edit Profile</a>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card-box p-4 h-100">
+                <h6>Security</h6>
+                <p>Change your password or update account settings from the user profile page.</p>
+                <a href="{% url 'password_change' %}" class="btn btn-secondary btn-sm">Change Password</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

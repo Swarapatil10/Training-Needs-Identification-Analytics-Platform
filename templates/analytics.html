@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics · Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="cards mb-4">
+    <div class="card-box">
+        <h6>Compliance %</h6>
+        <h2>{{ compliance_percentage }}%</h2>
+    </div>
+    <div class="card-box">
+        <h6>Pending Trainings</h6>
+        <h2>{{ pending_trainings }}</h2>
+    </div>
+    <div class="card-box">
+        <h6>Overdue Trainings</h6>
+        <h2>{{ overdue_trainings }}</h2>
+    </div>
+    <div class="card-box">
+        <h6>Training Gap Count</h6>
+        <h2>{{ training_gap_count }}</h2>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="section">
+            <h5>Status Distribution</h5>
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="section">
+            <h5>Department Compliance</h5>
+            <canvas id="departmentChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="section">
+            <h5>Shop Compliance</h5>
+            <canvas id="shopChart"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="section">
+            <h5>Trend</h5>
+            <canvas id="trendChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="section mt-4">
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <h5>Top Pending Trainings</h5>
+            <ul class="list-group">
+                {% for item in top_pending_trainings %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ item.training }}
+                    <span class="badge bg-warning text-dark">{{ item.count }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">No pending training data.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="col-lg-6">
+            <h5>Lowest Compliance Employees</h5>
+            <ul class="list-group">
+                {% for item in compliance_ranking %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ item.employee }}
+                    <span class="badge bg-secondary">{{ item.compliance }}%</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">No employee compliance data.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="section mt-4">
+    <div class="btn-group">
+        <a href="{% url 'export_analytics_report' %}?format=csv" class="btn btn-outline-secondary btn-sm">Export Analytics CSV</a>
+        <a href="{% url 'export_analytics_report' %}?format=xlsx" class="btn btn-outline-secondary btn-sm">Export Analytics XLSX</a>
+        <a href="{% url 'export_analytics_report' %}?format=pdf" class="btn btn-outline-secondary btn-sm">Export Analytics PDF</a>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const statusLabels = {{ status_labels_json|safe }};
+    const statusValues = {{ status_values_json|safe }};
+
+    const departmentLabels = {{ department_labels_json|safe }};
+    const departmentValues = {{ department_values_json|safe }};
+
+    const shopLabels = {{ shop_labels_json|safe }};
+    const shopValues = {{ shop_values_json|safe }};
+
+    const trendLabels = {{ trend_labels_json|safe }};
+    const trendValues = {{ trend_values_json|safe }};
+
+    console.log("Status Labels:", statusLabels);
+    console.log("Status Values:", statusValues);
+
+    if (document.getElementById('statusChart')) {
+        const statusCanvas = document.getElementById('statusChart');
+        window._charts = window._charts || {};
+        if (window._charts.statusChart) {
+            try { window._charts.statusChart.destroy(); } catch (e) { console.warn(e); }
+        }
+        window._charts.statusChart = new Chart(statusCanvas, {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusValues,
+                    backgroundColor: [
+                        '#2563eb',
+                        '#f59e0b',
+                        '#ef4444',
+                        '#10b981'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+
+    if (document.getElementById('departmentChart')) {
+        const deptCanvas = document.getElementById('departmentChart');
+        window._charts = window._charts || {};
+        if (window._charts.departmentChart) {
+            try { window._charts.departmentChart.destroy(); } catch (e) { console.warn(e); }
+        }
+        window._charts.departmentChart = new Chart(deptCanvas, {
+            type: 'bar',
+            data: {
+                labels: departmentLabels,
+                datasets: [{
+                    label: 'Compliance %',
+                    data: departmentValues,
+                    backgroundColor: '#0ea5e9'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+
+    if (document.getElementById('shopChart')) {
+        const shopCanvas = document.getElementById('shopChart');
+        window._charts = window._charts || {};
+        if (window._charts.shopChart) {
+            try { window._charts.shopChart.destroy(); } catch (e) { console.warn(e); }
+        }
+        window._charts.shopChart = new Chart(shopCanvas, {
+            type: 'bar',
+            data: {
+                labels: shopLabels,
+                datasets: [{
+                    label: 'Compliance %',
+                    data: shopValues,
+                    backgroundColor: '#22c55e'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+
+    if (document.getElementById('trendChart')) {
+        const trendCanvas = document.getElementById('trendChart');
+        window._charts = window._charts || {};
+        if (window._charts.trendChart) {
+            try { window._charts.trendChart.destroy(); } catch (e) { console.warn(e); }
+        }
+        window._charts.trendChart = new Chart(trendCanvas, {
+            type: 'line',
+            data: {
+                labels: trendLabels,
+                datasets: [{
+                    label: 'Completion %',
+                    data: trendValues,
+                    fill: true,
+                    backgroundColor: 'rgba(37,99,235,0.15)',
+                    borderColor: '#2563eb',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+{% endblock %}

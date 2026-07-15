@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}My Attendance | Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <!-- Header Page Title -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-1"><i class="bi bi-calendar-check-fill text-success"></i> My Attendance Log</h4>
+            <p class="text-muted small mb-0">Track all your attendance entries, duration, and status for training programs.</p>
+        </div>
+    </div>
+
+    <!-- Filter & Search Card -->
+    <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-center">
+                <div class="col-md-6 col-lg-7">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                        <input type="text" name="q" class="form-control border-start-0" placeholder="Search by training, trainer or location..." value="{{ query }}">
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                        <option value="" {% if not status_filter %}selected{% endif %}>All Statuses</option>
+                        <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Present / Completed</option>
+                        <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Absent / Pending</option>
+                    </select>
+                </div>
+                <div class="col-md-2 col-lg-2 d-grid">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Attendance Table Card -->
+    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Training Program</th>
+                            <th>Training Date</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                            <th>Location</th>
+                            <th class="pe-4">Trainer</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for att in attendance %}
+                        <tr>
+                            <td class="ps-4 fw-bold text-dark">{{ att.training.name }}</td>
+                            <td>{{ att.training_date }}</td>
+                            <td>{{ att.duration_hours }} hrs</td>
+                            <td>
+                                {% if att.attendance_status == 'Completed' %}
+                                    <span class="badge bg-success-subtle text-success py-1.5 px-3 rounded-pill fw-medium">Present / Completed</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger py-1.5 px-3 rounded-pill fw-medium">Absent / Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ att.location|default:"-" }}</td>
+                            <td class="pe-4">{{ att.trainer_name|default:"-" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-calendar-x fs-2 d-block mb-3"></i>
+                                No attendance records found matching your filters.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if attendance.has_other_pages %}
+    <div class="mt-4 d-flex justify-content-between align-items-center">
+        <span class="small text-muted">Page {{ attendance.number }} of {{ attendance.paginator.num_pages }}</span>
+        <div class="d-flex gap-2">
+            {% if attendance.has_previous %}
+                <a href="?page={{ attendance.previous_page_number }}&q={{ query }}&status={{ status_filter }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-chevron-left"></i> Previous</a>
+            {% endif %}
+            {% if attendance.has_next %}
+                <a href="?page={{ attendance.next_page_number }}&q={{ query }}&status={{ status_filter }}" class="btn btn-outline-secondary btn-sm">Next <i class="bi bi-chevron-right"></i></a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

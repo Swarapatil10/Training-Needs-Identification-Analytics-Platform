@@ -1,0 +1,72 @@
+{% extends 'communications/communications_base.html' %}
+
+{% block comm_content %}
+<div class="comm-header">
+    <h4 class="mb-0 fw-bold text-dark">Compose Message</h4>
+</div>
+
+<div class="comm-content p-4">
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    Please correct the errors below.
+                    {{ form.errors }}
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-muted">To:</label>
+                    {{ form.recipient_type }}
+                    {{ form.recipient }}
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-muted">Subject:</label>
+                    {{ form.subject }}
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label fw-semibold text-muted">Message:</label>
+                    {{ form.body }}
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label fw-semibold text-muted">Attachments (Optional):</label>
+                    {{ form.attachments }}
+                    <small class="text-muted d-block mt-1">Allowed formats: PDF, Excel, Images</small>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{% url 'communications:inbox' %}" class="btn btn-light">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-send me-2"></i> Send Message</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const recipientType = document.getElementById('recipientType');
+        const singleRecipient = document.getElementById('singleRecipient');
+        
+        if (recipientType && singleRecipient) {
+            function toggleRecipient() {
+                if (recipientType.value === 'all_shop_heads') {
+                    singleRecipient.style.display = 'none';
+                    singleRecipient.required = false;
+                } else {
+                    singleRecipient.style.display = 'block';
+                    singleRecipient.required = true;
+                }
+            }
+            recipientType.addEventListener('change', toggleRecipient);
+            toggleRecipient();
+        }
+    });
+</script>
+{% endblock %}

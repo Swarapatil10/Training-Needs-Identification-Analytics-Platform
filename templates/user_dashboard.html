@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load tz %}
+
+{% block title %}Shop User Dashboard | Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+    <!-- Welcome Header Banner with User Info -->
+    <div class="card mb-4 border-0 shadow-sm overflow-hidden" style="border-radius: 20px; background: linear-gradient(135deg, #0f172a 0%, #2563eb 42%, #22c55e 100%); color: #fff;">
+        <div class="card-body p-4 position-relative overflow-hidden">
+            <div class="position-absolute rounded-circle" style="width: 140px; height: 140px; top: -40px; left: -40px; background: rgba(255,255,255,0.12); filter: blur(24px);"></div>
+            <div class="position-absolute rounded-circle" style="width: 100px; height: 100px; bottom: -20px; right: 40px; background: rgba(255,255,255,0.16); filter: blur(22px);"></div>
+            <div class="position-absolute top-50 start-100 translate-middle bg-white bg-opacity-10 rounded-circle" style="width: 160px; height: 160px;"></div>
+            <div class="row align-items-center">
+                <div class="col-md-7 d-flex align-items-center">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold fs-3 shadow-lg me-4" style="width: 80px; height: 80px; min-width: 80px; background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.98), rgba(37, 99, 235, 0.95) 45%, rgba(16, 185, 129, 0.95)); color: #fff; border: 2px solid rgba(255,255,255,0.45); text-shadow: 0 2px 10px rgba(0,0,0,0.25);">
+                        {% if employee and employee.name %}
+                        {{ employee.name|slice:":1"|upper }}
+                        {% else %}
+                        {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h2 class="fw-bold mb-2" style="font-size: 2.4rem; line-height: 1.05; letter-spacing: 0.01em; background: linear-gradient(90deg, #2563eb 0%, #22c55e 45%, #a855f7 100%); -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: 0 4px 16px rgba(37, 99, 235, 0.25);">
+                            Hello, {% if employee and employee.name %}{{ employee.name }}{% else %}{{ request.user.first_name|default:request.user.username }}{% endif %}!
+                        </h2>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                            {% if employee and employee.name %}
+                            <span class="badge rounded-pill py-1 px-3" style="background: #e0f2fe; color: #0f172a; border: 1px solid rgba(15,23,42,0.12);">Assigned Employee</span>
+                            {% endif %}
+                            <span class="small" style="color: #0f172a; font-weight: 600;"><i class="bi bi-shop me-1"></i> {{ page_subtitle }}</span>
+                            <span class="small" style="color: #0f172a; font-weight: 600;"><i class="bi bi-person-badge me-1"></i> Role: <strong>{{ user_role }}</strong></span>
+                            <span class="small" style="color: #0f172a; font-weight: 600;"><i class="bi bi-person-lines-fill me-1"></i> Assigned PSA: <strong>{{ assigned_psa_name|default:'Not Assigned' }}</strong></span>
+                        </div>
+                        {% if employee and employee.name %}
+                        <p class="mt-2 mb-0 small" style="color: #0f172a; opacity: 0.95; max-width: 540px;">
+                            Currently assigned to <strong style="color: #0f172a;">{{ employee.name }}</strong>{% if employee.employee_id %} ({{ employee.employee_id }}){% endif %}. Your training plan is ready — check the latest updates below.
+                        </p>
+                        {% else %}
+                        <p class="mt-2 mb-0 small" style="color: #0f172a; opacity: 0.95; max-width: 540px;">
+                            Your training dashboard is ready — explore what’s next.
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                    <div class="badge py-2 px-3 fs-6 rounded-pill" style="background: rgba(255, 255, 255, 0.92); color: #0f172a; border: 1px solid rgba(15,23,42,0.08);">
+                        <i class="bi bi-calendar3 me-2"></i> {% now "j F Y" %}
+                    </div>
+                    <div class="badge py-2 px-3 fs-6 rounded-pill" style="background: rgba(255, 255, 255, 0.92); color: #0f172a; border: 1px solid rgba(15,23,42,0.08);">
+                        <i class="bi bi-clock me-2"></i> <span id="current-time">--:--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI CARDS - ALL 6 REQUIRED CARDS -->
+    <div class="row g-3 mb-4">
+        <!-- KPI 1: Total Employees -->
+        <div class="col-md-4 col-lg-2">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; background: white;">
+                <div class="card-body p-3 d-flex flex-column align-items-center justify-content-center text-center">
+                    <div class="bg-secondary bg-opacity-10 text-secondary p-3 rounded-3 mb-2">
+                        <i class="bi bi-people fs-4"></i>
+                    </div>
+                    <span class="text-muted text-uppercase fw-semibold small">Total Employees</span>
+                    <h3 class="mt-2 mb-0 fw-bold text-dark">{{ total_employees }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 2: Total PSA -->
+        <div class="col-md-4 col-lg-2">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; background: white;">
+                <div class="card-body p-3 d-flex flex-column align-items-center justify-content-center text-center">
+                    <div class="bg-info bg-opacity-10 text-info p-3 rounded-3 mb-2">
+                        <i class="bi bi-building fs-4"></i>
+                    </div>
+                    <span class="text-muted text-uppercase fw-semibold small">Total PSA</span>
+                    <h3 class="mt-2 mb-0 fw-bold text-dark">{{ total_psa }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 3: Total Training Programs -->
+        <div class="col-md-4 col-lg-2">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; background: white;">
+                <div class="card-body p-3 d-flex flex-column align-items-center justify-content-center text-center">
+                    <div class="bg-purple bg-opacity-10 text-purple p-3 rounded-3 mb-2" style="color: #7c3aed;">
+                        <i class="bi bi-mortarboard fs-4"></i>
+                    </div>
+                    <span class="text-muted text-uppercase fw-semibold small">Training Programs</span>
+                    <h3 class="mt-2 mb-0 fw-bold text-dark">{{ total_training_programs }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 4: Not Assigned Trainings -->
+        <div class="col-md-4 col-lg-2">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; background: white;">
+                <div class="card-body p-3 d-flex flex-column align-items-center justify-content-center text-center">
+                    <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-3 mb-2">
+                        <i class="bi bi-bookmark-check fs-4"></i>
+                    </div>
+                    <span class="text-muted text-uppercase fw-semibold small">Not Assigned</span>
+                    <h3 class="mt-2 mb-0 fw-bold text-dark">{{ not_assigned_trainings }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 5: Completed Trainings -->
+        <div class="col-md-4 col-lg-2">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; background: white;">
+                <div class="card-body p-3 d-flex flex-column align-items-center justify-content-center text-center">
+                    <div class="bg-success bg-opacity-10 text-success p-3 rounded-3 mb-2">
+                        <i class="bi bi-check-circle-fill fs-4"></i>
+                    </div>
+                    <span class="text-muted text-uppercase fw-semibold small">Completed</span>
+                    <h3 class="mt-2 mb-0 fw-bold text-success">{{ completed_trainings }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 6: Pending Trainings -->
+        <div class="col-md-4 col-lg-2">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; background: white;">
+                <div class="card-body p-3 d-flex flex-column align-items-center justify-content-center text-center">
+                    <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-3 mb-2">
+                        <i class="bi bi-clock-history fs-4"></i>
+                    </div>
+                    <span class="text-muted text-uppercase fw-semibold small">Pending</span>
+                    <h3 class="mt-2 mb-0 fw-bold text-danger">{{ pending_trainings }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="row g-4 mb-4">
+        <!-- Training Status Pie Chart -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
+                <div class="card-header bg-white border-0 py-3">
+                    <h6 class="mb-0 text-dark fw-bold"><i class="bi bi-pie-chart me-2"></i>Training Status Breakdown</h6>
+                </div>
+                <div class="card-body d-flex flex-column align-items-center justify-content-center">
+                    <div style="max-height: 250px; width: 100%; max-width: 250px;">
+                        <canvas id="statusPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Update current time every second
+    function updateTime() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+        document.getElementById('current-time').textContent = timeStr;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // Training Status Pie Chart
+    document.addEventListener('DOMContentLoaded', function() {
+        const statusPieCanvas = document.getElementById('statusPieChart');
+        if (statusPieCanvas) {
+            const statusPieCtx = statusPieCanvas.getContext('2d');
+            new Chart(statusPieCtx, {
+                type: 'pie',
+                data: {
+                    labels: {{ status_pie_labels|safe }},
+                    datasets: [{
+                        data: {{ status_pie_values|safe }},
+                        backgroundColor: [
+                            'rgba(34, 197, 94, 0.85)',
+                            'rgba(245, 158, 11, 0.85)',
+                            'rgba(239, 68, 68, 0.85)'
+                        ],
+                        borderWidth: 0,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

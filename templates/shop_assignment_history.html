@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Assignment History - Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">Assignment History</div>
+        <div class="card-body">
+            <ul class="mb-0">
+                {% for log in history_logs %}
+                <li>{{ log.timestamp|date:'Y-m-d H:i' }} - {{ log.action }} - {{ log.description }}</li>
+                {% empty %}
+                <li class="text-muted">No assignment history recorded yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

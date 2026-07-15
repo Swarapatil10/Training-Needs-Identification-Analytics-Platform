@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Email Template · Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow-sm border-0 max-width-md mx-auto">
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="card-title text-dark mb-0"><i class="bi bi-pencil-square"></i> Edit Template: {{ template_obj.template_type }}</h5>
+            <p class="text-muted small mb-0">Modify the subject and message body. You can use curly brackets placeholder keywords like <code>{name}</code>, <code>{username}</code>, <code>{password}</code>, <code>{shop}</code>, <code>{training}</code>, or <code>{remarks}</code> which will be dynamically populated at runtime.</p>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ form.subject.label }}</label>
+                    {{ form.subject }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">{{ form.body.label }}</label>
+                    {{ form.body }}
+                </div>
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-secondary">Save Template</button>
+                    <a href="{% url 'email_center' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

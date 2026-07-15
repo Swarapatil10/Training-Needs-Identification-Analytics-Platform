@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Remove Training Assignment{% endblock %}
+
+{% block content %}
+<div class="section">
+    <h4>Remove Training Assignment</h4>
+    <p class="text-muted">Remove assigned training records for a specific employee or group.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Assignment Type</label>
+            <select name="assignment_type" class="form-select" required>
+                <option value="Employee">Employee</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Employee ID</label>
+            <input type="text" name="employee_id" class="form-control" placeholder="Employee ID or primary key" required>
+        </div>
+        <button type="submit" class="btn btn-danger">Remove Assignment</button>
+        <a href="{% url 'training_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

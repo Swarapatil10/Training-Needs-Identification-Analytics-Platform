@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Assign Training · Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="section">
+    <h5>Create Training Assignment</h5>
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="col-md-6">{{ field.label_tag }}{{ field }}</div>
+        {% endfor %}
+        <div class="col-12 mt-3">
+            <button type="submit" class="btn btn-secondary">Submit Assignment</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

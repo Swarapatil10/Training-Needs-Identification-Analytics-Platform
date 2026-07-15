@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}My Trainings | Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <!-- Header Page Title -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-1"><i class="bi bi-mortarboard-fill text-primary"></i> My Trainings</h4>
+            <p class="text-muted small mb-0">View all training courses assigned to you, their compliance statuses, and deadlines.</p>
+        </div>
+    </div>
+
+    <!-- Filter & Search Card -->
+    <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-center">
+                <div class="col-md-6 col-lg-7">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                        <input type="text" name="q" class="form-control border-start-0" placeholder="Search training by name or category..." value="{{ query }}">
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <select name="sort" class="form-select" onchange="this.form.submit()">
+                        <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Recently Assigned</option>
+                        <option value="name" {% if sort == 'name' %}selected{% endif %}>Name (A-Z)</option>
+                        <option value="-name" {% if sort == '-name' %}selected{% endif %}>Name (Z-A)</option>
+                        <option value="category" {% if sort == 'category' %}selected{% endif %}>Category (A-Z)</option>
+                        <option value="status" {% if sort == 'status' %}selected{% endif %}>Status</option>
+                        <option value="due_date" {% if sort == 'due_date' %}selected{% endif %}>Due Date</option>
+                    </select>
+                </div>
+                <div class="col-md-2 col-lg-2 d-grid">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Trainings List Table Card -->
+    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Training Program</th>
+                            <th>Category</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                            <th>Due Date</th>
+                            <th class="pe-4">Completion Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in trainings %}
+                        <tr>
+                            <td class="ps-4">
+                                <span class="fw-bold text-dark d-block">{{ item.training.name }}</span>
+                                <small class="text-muted">{{ item.training.description|truncatechars:80 }}</small>
+                            </td>
+                            <td><span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1.5 rounded-pill">{{ item.training.category }}</span></td>
+                            <td>{{ item.training.duration_hours }} hrs</td>
+                            <td>
+                                {% if item.status == 'Completed' %}
+                                    <span class="badge bg-success-subtle text-success py-1.5 px-3 rounded-pill fw-medium">Completed</span>
+                                {% elif item.status == 'Pending' %}
+                                    <span class="badge bg-warning-subtle text-warning py-1.5 px-3 rounded-pill fw-medium">Pending</span>
+                                {% elif item.status == 'Overdue' %}
+                                    <span class="badge bg-danger-subtle text-danger py-1.5 px-3 rounded-pill fw-medium">Overdue</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark py-1.5 px-3 rounded-pill fw-medium">{{ item.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.due_date|default:"-" }}</td>
+                            <td class="pe-4">{{ item.completion_date|default:"-" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-3"></i>
+                                No training courses match your criteria.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if trainings.has_other_pages %}
+    <div class="mt-4 d-flex justify-content-between align-items-center">
+        <span class="small text-muted">Page {{ trainings.number }} of {{ trainings.paginator.num_pages }}</span>
+        <div class="d-flex gap-2">
+            {% if trainings.has_previous %}
+                <a href="?page={{ trainings.previous_page_number }}&q={{ query }}&sort={{ sort }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-chevron-left"></i> Previous</a>
+            {% endif %}
+            {% if trainings.has_next %}
+                <a href="?page={{ trainings.next_page_number }}&q={{ query }}&sort={{ sort }}" class="btn btn-outline-secondary btn-sm">Next <i class="bi bi-chevron-right"></i></a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

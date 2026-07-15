@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Employees - Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-3">
+    <div class="card shadow-sm border-0 employee-filter-card mb-4">
+        <div class="card-body">
+            <form method="get">
+                <div class="row g-3 mb-3">
+                    <div class="col-xl-3 col-md-6">
+                        <label class="form-label mb-1 small fw-bold text-muted">From Year</label>
+                        <select id="employeeFromYear" class="form-select form-select-sm" name="from_year">
+                            <option value="">Select Year</option>
+                            {% for year_val, year_label in available_years %}
+                            <option value="{{ year_val }}" {% if selected_from_year == year_val|stringformat:'s' %}selected{% endif %}>{{ year_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <label class="form-label mb-1 small fw-bold text-muted">To Year</label>
+                        <select id="employeeToYear" class="form-select form-select-sm" name="to_year">
+                            <option value="">Select Year</option>
+                            {% for year_val, year_label in available_years %}
+                            <option value="{{ year_val }}" {% if selected_to_year == year_val|stringformat:'s' %}selected{% endif %}>{{ year_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-xl-3 col-lg-3 col-md-6">
+                        <label class="form-label d-none d-md-block mb-0">Training Status</label>
+                        <select id="employeeTrainingStatusFilter" class="form-select form-select-sm employee-filter-control h-100" name="training_status">
+                            <option value="">All Training Status</option>
+                            <option value="Completed" {% if selected_training_status == 'Completed' %}selected{% endif %}>Completed</option>
+                            <option value="Pending" {% if selected_training_status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="Not Assigned" {% if selected_training_status == 'Not Assigned' %}selected{% endif %}>Not Assigned</option>
+                        </select>
+                    </div>
+                    <div class="col-xl-2 col-lg-3 col-md-6">
+                        <label class="form-label d-none d-md-block mb-0">Attendance Status</label>
+                        <select id="employeeAttendanceStatusFilter" class="form-select form-select-sm employee-filter-control h-100" name="attendance_status">
+                            <option value="">All Attendance Status</option>
+                            <option value="Completed" {% if selected_attendance_status == 'Completed' %}selected{% endif %}>Completed</option>
+                            <option value="Pending" {% if selected_attendance_status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="No Records" {% if selected_attendance_status == 'No Records' %}selected{% endif %}>No Records</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-2 align-items-center">
+                    <div class="col-xl-6 col-lg-4 col-md-6">
+                        <label class="form-label d-none d-md-block mb-0">Employee</label>
+                        <div class="d-flex gap-2">
+                            <select id="employeeFilter" class="form-select form-select-sm employee-filter-control h-100" name="employee">
+                                <option value="">All Employees</option>
+                                {% for emp in employee_choices %}
+                                <option value="{{ emp.pk }}" {% if selected_employee == emp.pk|stringformat:'s' %}selected{% endif %}>{{ emp.employee_id|default:'-' }} - {{ emp.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-primary h-100" type="submit">Search</button>
+                        </div>
+                    </div>
+                    <div class="col-xl-6 col-lg-2 col-md-12 text-end">
+                        <label class="form-label d-none d-xl-block mb-0">&nbsp;</label>
+                        <div class="d-flex gap-2 justify-content-end flex-wrap">
+                            <a href="{% url 'shophead_employee_list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-counterclockwise"></i> Reset</a>
+                            <a href="{% url 'shophead_employee_create' %}" class="btn btn-success btn-sm"><i class="bi bi-plus-circle"></i> Add</a>
+                            <a href="{% url 'shophead_employee_export' %}" class="btn btn-info btn-sm text-white"><i class="bi bi-file-earmark-arrow-down"></i> Export</a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Employee Name</th>
+                        <th>Shop</th>
+                        <th>PSA</th>
+                        <th>Grade</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Training Status</th>
+                        <th>Attendance Status</th>
+                        <th>Email</th>
+                        <th>Phone Number</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in employees %}
+                    <tr>
+                        <td><small class="text-monospace fw-bold">{{ employee.employee_id|default:"-" }}</small></td>
+                        <td>{{ employee.name }}</td>
+                        <td>{{ employee.shop.name|default:"-" }}</td>
+                        <td>{{ employee.psa.name|default:"-" }}</td>
+                        <td>{{ employee.grade_band|default:"-" }}</td>
+                        <td>{{ employee.department.name|default:"-" }}</td>
+                        <td>{{ employee.designation|default:"-" }}</td>
+                        <td>
+                            <span class="badge bg-{% if employee.training_status == 'Completed' %}success{% elif employee.training_status == 'Pending' %}warning{% else %}secondary{% endif %}">
+                                {{ employee.training_status|default:"Not Assigned" }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if employee.attendance_status == 'Completed' %}success{% elif employee.attendance_status == 'Pending' %}warning{% else %}secondary{% endif %}">
+                                {{ employee.attendance_status|default:"No Records" }}
+                            </span>
+                        </td>
+                        <td>{{ employee.email|default:"-" }}</td>
+                        <td>{{ employee.mobile_number|default:"-" }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{% url 'shophead_employee_detail' employee.pk %}" class="btn btn-sm btn-outline-primary" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'shophead_employee_edit' employee.pk %}" class="btn btn-sm btn-outline-info" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="post" action="{% url 'shophead_employee_delete' employee.pk %}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this employee?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="12" class="text-center py-4 text-muted">No employees found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page=1&{{ query_params }}">First</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ query_params }}">Previous</a></li>
+            {% endif %}
+
+            {% for num in custom_page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% elif num == page_obj.paginator.ELLIPSIS %}
+            <li class="page-item disabled"><span class="page-link">{{ num }}</span></li>
+            {% else %}
+            <li class="page-item"><a class="page-link" href="?page={{ num }}&{{ query_params }}">{{ num }}</a></li>
+            {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ query_params }}">Next</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&{{ query_params }}">Last</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const filters = [
+            document.getElementById('employeePsaFilter'),
+            document.getElementById('employeeGradeFilter'),
+            document.getElementById('employeeTrainingStatusFilter'),
+            document.getElementById('employeeAttendanceStatusFilter'),
+            document.getElementById('employeeFilter'),
+        ];
+        filters.forEach(function(el) {
+            if (el && !el.dataset.choicesInitialized) {
+                try {
+                    new Choices(el, {
+                        searchEnabled: true,
+                        shouldSort: false,
+                        searchPlaceholderValue: 'Type to search...',
+                        itemSelectText: '',
+                    });
+                    el.dataset.choicesInitialized = '1';
+                } catch (e) {
+                    console.warn('Choices init failed', e);
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

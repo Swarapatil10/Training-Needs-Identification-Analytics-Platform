@@ -1,0 +1,260 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Tata Motors TNI System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <i class="bi bi-briefcase"></i> TATA TNI
+        </div>
+        <div class="menu">
+            {% if request.user.profile.role == 'Shop Head' or request.user.profile.assigned_shops.exists %}
+            <!-- Shop Head Menu -->
+            <a href="{% url 'shophead_dashboard' %}" class="menu-item">
+                <i class="bi bi-house-door"></i> Dashboard
+            </a>
+
+            <div class="menu-section">Masters</div>
+            <a href="{% url 'shophead_employee_list' %}" class="menu-item">
+                <i class="bi bi-people"></i> View Employees
+            </a>
+
+            <div class="menu-section">Operations</div>
+            <a href="{% url 'shophead_attendance_list' %}" class="menu-item">
+                <i class="bi bi-mortarboard"></i> View Trainings
+            </a>
+            <a href="{% url 'shophead_tni_upload' %}" class="menu-item">
+                <i class="bi bi-cloud-arrow-up"></i> TNI Data Upload
+            </a>
+            <a href="{% url 'shophead_attendance_upload' %}" class="menu-item">
+                <i class="bi bi-calendar-check"></i> Attendance Upload
+            </a>
+            <a href="{% url 'upload_history' %}" class="menu-item">
+                <i class="bi bi-clock-history"></i> Upload History
+            </a>
+
+            <div class="menu-section">Analysis</div>
+            <a href="{% url 'shophead_report_list' %}" class="menu-item">
+                <i class="bi bi-file-earmark-pdf"></i> Generate Report
+            </a>
+            <a href="{% url 'shophead_activity_log' %}" class="menu-item">
+                <i class="bi bi-clock-history"></i> Activity Log
+            </a>
+
+            <div class="menu-section">Communication</div>
+            <a href="{% url 'communications:inbox' %}" class="menu-item">
+                <i class="bi bi-chat-left-dots"></i> Comm Center
+            </a>
+
+            <div class="menu-section">Account</div>
+            <a href="{% url 'profile' %}" class="menu-item">
+                <i class="bi bi-person"></i> My Profile
+            </a>
+            <a href="{% url 'password_change' %}" class="menu-item">
+                <i class="bi bi-shield-lock"></i> Change Password
+            </a>
+
+            {% elif request.user.is_superuser or request.user.profile.role == 'Admin' or request.user.profile.role == 'HR' or request.user.profile.role == 'HR Admin' %}
+            <!-- Admin / HR Menu -->
+            <a href="{% url 'dashboard' %}" class="menu-item">
+                <i class="bi bi-house-door"></i> Dashboard
+            </a>
+
+            <div class="menu-section">Core Records</div>
+            <a href="{% url 'shop_list' %}" class="menu-item">
+                <i class="bi bi-shop"></i> Shops
+            </a>
+            <a href="{% url 'employee_list' %}" class="menu-item">
+                <i class="bi bi-people"></i> Employees
+            </a>
+            <a href="{% url 'training_list' %}" class="menu-item">
+                <i class="bi bi-mortarboard"></i> Trainings
+            </a>
+
+            <div class="menu-section">Operations</div>
+            <a href="{% url 'attendance_upload' %}" class="menu-item">
+                <i class="bi bi-clipboard-check"></i> Attendance
+            </a>
+            <a href="{% url 'upload_history' %}" class="menu-item">
+                <i class="bi bi-upload"></i> Upload History
+            </a>
+
+            <div class="menu-section">Insights</div>
+            <a href="{% url 'report_list' %}" class="menu-item">
+                <i class="bi bi-file-earmark-pdf"></i> Reports
+            </a>
+
+            <div class="menu-section">Account</div>
+            <a href="{% url 'user_list' %}" class="menu-item">
+                <i class="bi bi-people-fill"></i> User Management
+            </a>
+            <a href="{% url 'notification_list' %}" class="menu-item">
+                <i class="bi bi-bell"></i> Notifications
+            </a>
+
+            {% else %}
+            <!-- Regular User Menu -->
+            <a href="{% url 'user_dashboard' %}" class="menu-item">
+                <i class="bi bi-house-door"></i> Dashboard
+            </a>
+
+            <div class="menu-section">Masters</div>
+            <a href="{% url 'user_employee_list' %}" class="menu-item">
+                <i class="bi bi-people"></i> View Employees
+            </a>
+
+            <div class="menu-section">Actions</div>
+            <a href="{% url 'user_tni_upload' %}" class="menu-item">
+                <i class="bi bi-cloud-arrow-up"></i> TNI Data Upload
+            </a>
+            <a href="{% url 'user_attendance_upload' %}" class="menu-item">
+                <i class="bi bi-calendar-check"></i> Attendance Upload
+            </a>
+
+            <div class="menu-section">Analysis</div>
+            <a href="{% url 'user_report_list' %}" class="menu-item">
+                <i class="bi bi-file-earmark-pdf"></i> View Reports
+            </a>
+
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar d-flex align-items-center justify-content-between">
+            <div class="flex-grow-1">
+                <h3 class="text-dark mb-1"><i class="bi bi-{{ page_icon|default:'house' }}"></i> {{ page_title|default:'Tata Motors TNI System' }}</h3>
+                <p class="text-muted mb-0">{{ page_subtitle|default:'Training Need Identification Management' }}</p>
+            </div>
+            <div class="d-flex align-items-center">
+                {% if request.user.is_authenticated %}
+                <!-- Notification Bell -->
+                <div class="dropdown me-4">
+                    <a class="text-secondary position-relative text-decoration-none dropdown-toggle" href="#" role="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 1.25rem;">
+                        <i class="bi bi-bell-fill"></i>
+                        {% if unread_notifications_count > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                                {{ unread_notifications_count }}
+                            </span>
+                        {% endif %}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-0" aria-labelledby="notificationDropdown" style="width: 320px; font-size: 0.9rem; z-index: 1050;">
+                        <li class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light rounded-top">
+                            <span class="fw-bold text-dark">Notifications</span>
+                            {% if unread_notifications_count > 0 %}
+                                {% if request.user.profile.role == 'Shop Head' or request.user.profile.assigned_shops.exists %}
+                                    <!-- No global mark-read for Shop Heads unless desired; we can link to notification list -->
+                                    <a href="{% url 'shophead_notification_list' %}" class="text-decoration-none small text-secondary">View all</a>
+                                {% else %}
+                                    <a href="{% url 'mark_all_notifications_read' %}" class="text-decoration-none small text-secondary">Mark all read</a>
+                                {% endif %}
+                            {% endif %}
+                        </li>
+                        <div style="max-height: 250px; overflow-y: auto;">
+                            {% for notification in recent_notifications_list %}
+                                <li class="p-3 border-bottom {% if not notification.is_read %}bg-light{% endif %}">
+                                    {% if request.user.profile.role == 'Shop Head' or request.user.profile.assigned_shops.exists %}
+                                        <a href="{% url 'shophead_read_notification' notification.pk %}?next={{ request.path }}" class="text-decoration-none text-dark d-block">
+                                    {% else %}
+                                        <a href="{% url 'read_notification' notification.pk %}?next={{ request.path }}" class="text-decoration-none text-dark d-block">
+                                    {% endif %}
+                                        <div class="d-flex align-items-start gap-2">
+                                            <div>
+                                                {% if notification.notification_type == 'Information' %}
+                                                    <span class="notification-icon info"><i class="bi bi-info-circle"></i></span>
+                                                {% elif notification.notification_type == 'Reminder' %}
+                                                    <span class="notification-icon reminder"><i class="bi bi-clock"></i></span>
+                                                {% elif notification.notification_type == 'Training' %}
+                                                    <span class="notification-icon training"><i class="bi bi-journal-bookmark"></i></span>
+                                                {% elif notification.notification_type == 'Announcement' %}
+                                                    <span class="notification-icon announcement"><i class="bi bi-megaphone"></i></span>
+                                                {% elif notification.notification_type == 'Warning' %}
+                                                    <span class="notification-icon warning"><i class="bi bi-exclamation-triangle"></i></span>
+                                                {% else %}
+                                                    <span class="notification-icon info"><i class="bi bi-bell"></i></span>
+                                                {% endif %}
+                                            </div>
+                                            <div style="min-width:0;">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <div class="fw-semibold {% if not notification.is_read %}text-primary{% endif %} text-truncate">{{ notification.title }}</div>
+                                                    <small class="text-muted text-nowrap ms-2" style="font-size: 0.75rem;">{{ notification.created_at|timesince }} ago</small>
+                                                </div>
+                                                <p class="mb-0 text-muted small mt-1 text-truncate">{{ notification.message }}</p>
+                                                <div class="mt-1">
+                                                    {% if notification.priority == 'Low' %}
+                                                        <span class="badge badge-priority-low px-2 py-1">Low</span>
+                                                    {% elif notification.priority == 'Medium' %}
+                                                        <span class="badge badge-priority-medium px-2 py-1">Medium</span>
+                                                    {% elif notification.priority == 'High' %}
+                                                        <span class="badge badge-priority-high px-2 py-1">High</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </li>
+                            {% empty %}
+                                <li class="p-4 text-center text-muted">
+                                    <i class="bi bi-bell-slash text-muted d-block mb-2" style="font-size: 1.5rem;"></i>
+                                    No notifications
+                                </li>
+                            {% endfor %}
+                        </div>
+                        <li class="text-center p-2 border-top bg-light rounded-bottom">
+                            {% if request.user.profile.role == 'Shop Head' or request.user.profile.assigned_shops.exists %}
+                                <a href="{% url 'shophead_notification_list' %}" class="text-decoration-none small text-dark fw-semibold d-block">View All Notifications</a>
+                            {% else %}
+                                <a href="{% url 'notification_list' %}" class="text-decoration-none small text-dark fw-semibold d-block">View All Notifications</a>
+                            {% endif %}
+                        </li>
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="dropdown user-profile ms-2">
+                    <a class="text-secondary text-decoration-none dropdown-toggle d-flex align-items-center" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle me-2" style="font-size: 1.25rem;"></i>
+                        <span class="fw-semibold">{{ request.user.username }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" aria-labelledby="profileDropdown">
+                        <li><a class="dropdown-item py-2" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i> Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="mt-3 mx-3">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="content-scroll-area">{% block content %}{% endblock %}</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/dashboard.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

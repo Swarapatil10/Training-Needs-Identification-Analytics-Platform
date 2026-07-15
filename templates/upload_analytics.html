@@ -1,0 +1,372 @@
+{% extends 'base.html' %}
+{% load tz %}
+
+{% block title %}{{ batch.title }} - Analytics{% endblock %}
+
+{% block content %}
+
+<div class="section">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h4>{{ batch.title }} - Upload Analytics</h4>
+            <p class="text-muted">
+                <small>
+                    Uploaded on {{ batch.created_at|localtime|date:"M d, Y H:i" }} by {{ batch.created_by.username }}
+                    | Financial Year: {{ batch.get_financial_year }}
+                    | Status: <span class="badge {% if batch.approval_status == 'Approved' %}bg-success{% elif batch.approval_status == 'Rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ batch.approval_status }}</span>
+                </small>
+            </p>
+        </div>
+        <a href="{% url 'upload_history' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Upload History
+        </a>
+    </div>
+</div>
+
+<br>
+
+<!-- KPI Cards Section -->
+<div class="section">
+    <h5>Key Performance Indicators</h5>
+    <div class="row row-cols-xl-6 row-cols-lg-3 row-cols-md-2 row-cols-1 g-3">
+        <!-- Total Employees -->
+        <div class="col">
+            <div class="card bg-light border-0 text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-people-fill fs-2 text-primary mb-2"></i>
+                    <h6 class="card-title text-muted">Total Employees</h6>
+                    <h3 class="card-text">{{ analytics.total_employees|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total PSA -->
+        <div class="col">
+            <div class="card bg-light border-0 text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-building fs-2 text-success mb-2"></i>
+                    <h6 class="card-title text-muted">Total PSA</h6>
+                    <h3 class="card-text">{{ analytics.total_psas|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Training Programs -->
+        <div class="col">
+            <div class="card bg-light border-0 text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-book-fill fs-2 text-warning mb-2"></i>
+                    <h6 class="card-title text-muted">Training Programs</h6>
+                    <h3 class="card-text">{{ analytics.total_training_programs|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Training Assignments -->
+        <div class="col">
+            <div class="card bg-light border-0 text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-briefcase-fill fs-2 text-info mb-2"></i>
+                    <h6 class="card-title text-muted">Training Assignments</h6>
+                    <h3 class="card-text">{{ analytics.total_training_assignments|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed Trainings -->
+        <div class="col">
+            <div class="card bg-light border-0 text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-check-circle-fill fs-2 text-success mb-2"></i>
+                    <h6 class="card-title text-muted">Completed</h6>
+                    <h3 class="card-text">{{ analytics.completed_trainings|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Trainings -->
+        <div class="col">
+            <div class="card bg-light border-0 text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-hourglass-split fs-2 text-warning mb-2"></i>
+                    <h6 class="card-title text-muted">Pending</h6>
+                    <h3 class="card-text">{{ analytics.pending_trainings|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<br>
+
+<!-- Additional KPIs Row -->
+<div class="section">
+    <div class="row row-cols-xl-4 row-cols-lg-2 row-cols-md-2 row-cols-1 g-3">
+        <!-- Not Assigned -->
+        <div class="col">
+            <div class="card bg-light border-0 text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-exclamation-triangle-fill fs-2 text-danger mb-2"></i>
+                    <h6 class="card-title text-muted">Not Assigned</h6>
+                    <h3 class="card-text">{{ analytics.not_assigned_trainings|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compliance % -->
+        <div class="col">
+            <div class="card bg-light border-0 text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-graph-up-arrow fs-2 text-primary mb-2"></i>
+                    <h6 class="card-title text-muted">Compliance %</h6>
+                    <h3 class="card-text">{{ analytics.compliance_percentage|default:0|floatformat:1 }}%</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Training Gap -->
+        <div class="col">
+            <div class="card bg-light border-0 text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-clipboard-x fs-2 text-danger mb-2"></i>
+                    <h6 class="card-title text-muted">Training Gap</h6>
+                    <h3 class="card-text">{{ analytics.training_gap_count|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Records -->
+        <div class="col">
+            <div class="card bg-light border-0 text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-file-earmark-spreadsheet fs-2 text-info mb-2"></i>
+                    <h6 class="card-title text-muted">Total Records</h6>
+                    <h3 class="card-text">{{ analytics.total_training_records|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<br>
+
+<!-- Filters Section -->
+<div class="section">
+    <h5>Filters</h5>
+    <form method="get" id="filter-form">
+        <div class="row">
+            <!-- PSA Filter -->
+            <div class="col-md-3">
+                <label for="psa-filter" class="form-label">PSA</label>
+                <select name="psa" id="psa-filter" class="form-select form-select-sm">
+                    <option value="">All PSAs</option>
+                    {% for psa in analytics.psa_options %}
+                    <option value="{{ psa.id }}" {% if selected_psa == psa.id|stringformat:"s" %}selected{% endif %}>{{ psa.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Employee Filter -->
+            <div class="col-md-3">
+                <label for="employee-filter" class="form-label">Employee</label>
+                <select name="employee" id="employee-filter" class="form-select form-select-sm">
+                    <option value="">All Employees</option>
+                    {% for emp in analytics.employee_options %}
+                    <option value="{{ emp.id }}" {% if selected_employee == emp.id|stringformat:"s" %}selected{% endif %}>{{ emp.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Training Filter -->
+            <div class="col-md-3">
+                <label for="training-filter" class="form-label">Training</label>
+                <select name="training" id="training-filter" class="form-select form-select-sm">
+                    <option value="">All Trainings</option>
+                    {% for t in analytics.training_options %}
+                    <option value="{{ t.id }}" {% if selected_training == t.id|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="col-md-3">
+                <label for="status-filter" class="form-label">Status</label>
+                <select name="status" id="status-filter" class="form-select form-select-sm">
+                    <option value="">All Status</option>
+                    {% for st in analytics.status_options %}
+                    <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary btn-sm">
+                <i class="bi bi-funnel"></i> Apply Filters
+            </button>
+            <a href="{% url 'view_upload_analytics' batch.pk %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+            </a>
+        </div>
+    </form>
+</div>
+
+<br>
+
+<!-- Charts Section -->
+<div class="section">
+    <h5>Analytics Charts</h5>
+    <div class="row">
+        <!-- Training Status Pie Chart -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Training Status Distribution</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusPieChart" style="max-height: 350px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Completion Chart -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Department-wise Completion (%)</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="departmentChart" style="max-height: 350px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- PSA Completion Chart -->
+        <div class="col-md-12 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">PSA-wise Completion (%)</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="psaChart" style="max-height: 400px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<br>
+
+<!-- Info Section -->
+<div class="alert alert-info" role="alert">
+    <i class="bi bi-info-circle"></i>
+    <strong>Upload Analytics</strong> - This view shows analytics computed from the selected upload batch.
+    Use the filters above to drill down by PSA, Employee, Training, or Status.
+    All KPI cards and charts refresh dynamically based on your filter selections.
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const statusLabels = {{ analytics.status_pie_labels|safe }};
+        const statusValues = {{ analytics.status_pie_values|safe }};
+        const deptLabels = {{ analytics.department_labels|safe }};
+        const deptValues = {{ analytics.department_values|safe }};
+        const psaLabels = {{ analytics.psa_labels|safe }};
+        const psaValues = {{ analytics.psa_values|safe }};
+
+        // Training Status Distribution Pie Chart
+        if (statusLabels.length > 0 && statusValues.some(v => v > 0)) {
+            const statusCtx = document.getElementById('statusPieChart').getContext('2d');
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: statusValues,
+                        backgroundColor: ['#28a745', '#ffc107', '#dc3545', '#6c757d'],
+                        borderColor: ['#28a745', '#ffc107', '#dc3545', '#6c757d'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        } else {
+            document.getElementById('statusPieChart').parentElement.innerHTML = '<p class="text-muted text-center py-5">No status data available for this batch.</p>';
+        }
+
+        // Department Completion Bar Chart
+        if (deptLabels.length > 0) {
+            const deptCtx = document.getElementById('departmentChart').getContext('2d');
+            new Chart(deptCtx, {
+                type: 'bar',
+                data: {
+                    labels: deptLabels,
+                    datasets: [{
+                        label: 'Completion %',
+                        data: deptValues,
+                        backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    indexAxis: deptLabels.length > 8 ? 'y' : 'x',
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        } else {
+            document.getElementById('departmentChart').parentElement.innerHTML = '<p class="text-muted text-center py-5">No department data available for this batch.</p>';
+        }
+
+        // PSA Completion Bar Chart
+        if (psaLabels.length > 0) {
+            const psaCtx = document.getElementById('psaChart').getContext('2d');
+            new Chart(psaCtx, {
+                type: 'bar',
+                data: {
+                    labels: psaLabels,
+                    datasets: [{
+                        label: 'Completion %',
+                        data: psaValues,
+                        backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    indexAxis: psaLabels.length > 8 ? 'y' : 'x',
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        } else {
+            document.getElementById('psaChart').parentElement.innerHTML = '<p class="text-muted text-center py-5">No PSA data available for this batch.</p>';
+        }
+    });
+</script>
+
+{% endblock %}

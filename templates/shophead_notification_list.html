@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications - Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="row mb-4 align-items-center">
+        <div class="col">
+            <h3 class="fw-bold">Notifications</h3>
+            <p class="text-muted mb-0">Stay updated on database requests, batch status changes, and admin alerts.</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-3 d-flex flex-column flex-md-row justify-content-between gap-3 align-items-center">
+                    <form method="get" class="d-flex flex-grow-1 gap-2 mb-2 mb-md-0">
+                        <input name="q" type="search" class="form-control" placeholder="Search notifications" value="{{ query }}" />
+                        <button type="submit" class="btn btn-primary">Search</button>
+                    </form>
+                    <div class="d-flex gap-2">
+                        {% if unread_notifications_count > 0 %}
+                        <form method="post" action="{% url 'shophead_mark_all_notifications_read' %}" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'shophead_notification_list' %}" />
+                            <button type="submit" class="btn btn-outline-secondary">Mark all read</button>
+                        </form>
+                        {% endif %}
+                        <a href="{% url 'shophead_notification_list' %}" class="btn btn-outline-secondary">Reset</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Cards -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            {% for notification in notifications %}
+            <div class="card shadow-sm mb-3 border-0 {% if not notification.is_read %}notification-unread{% else %}opacity-75{% endif %}">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-start gap-3 notification-item">
+                        <div>
+                            {% if notification.notification_type == 'Information' %}
+                                <span class="notification-icon info"><i class="bi bi-info-circle"></i></span>
+                            {% elif notification.notification_type == 'Reminder' %}
+                                <span class="notification-icon reminder"><i class="bi bi-clock"></i></span>
+                            {% elif notification.notification_type == 'Training' %}
+                                <span class="notification-icon training"><i class="bi bi-journal-bookmark"></i></span>
+                            {% elif notification.notification_type == 'Announcement' %}
+                                <span class="notification-icon announcement"><i class="bi bi-megaphone"></i></span>
+                            {% elif notification.notification_type == 'Warning' %}
+                                <span class="notification-icon warning"><i class="bi bi-exclamation-triangle"></i></span>
+                            {% else %}
+                                <span class="notification-icon info"><i class="bi bi-bell"></i></span>
+                            {% endif %}
+                        </div>
+                        <div class="notification-body">
+                            <h6 class="fw-bold mb-1 {% if not notification.is_read %}text-primary{% endif %}">{{ notification.title }}</h6>
+                            <p class="mb-1 text-dark notification-message">{{ notification.message }}</p>
+                            <div class="notification-meta">
+                                {% if notification.sender %}{{ notification.sender.get_full_name|default:notification.sender.username }}{% else %}{{ notification.recipient_role|default:'System' }}{% endif %}
+                                &middot; {{ notification.created_at|timesince }} ago
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        {% if notification.priority == 'Low' %}
+                            <span class="badge badge-priority-low px-2 py-1 me-2">Low</span>
+                        {% elif notification.priority == 'Medium' %}
+                            <span class="badge badge-priority-medium px-2 py-1 me-2">Medium</span>
+                        {% elif notification.priority == 'High' %}
+                            <span class="badge badge-priority-high px-2 py-1 me-2">High</span>
+                        {% endif %}
+                        {% if not notification.is_read %}
+                        <a href="{% url 'shophead_read_notification' notification.pk %}?next={% url 'shophead_notification_list' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                            Mark Read
+                        </a>
+                        {% else %}
+                        <span class="badge bg-light text-muted border border-secondary border-opacity-10 px-3 py-2 rounded-pill">Read</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="card shadow-sm border-0 py-5 text-center">
+                <div class="card-body">
+                    <i class="bi bi-bell-slash text-muted fs-1 mb-3 d-block"></i>
+                    <p class="text-muted mb-0">No notifications to display.</p>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- Pagination -->
+            {% if notifications.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if notifications.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ notifications.previous_page_number }}&q={{ query|urlencode }}">Previous</a></li>
+                    {% endif %}
+                    {% for num in notifications.paginator.page_range %}
+                    {% if notifications.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}&q={{ query|urlencode }}">{{ num }}</a></li>
+                    {% endif %}
+                    {% endfor %}
+                    {% if notifications.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ notifications.next_page_number }}&q={{ query|urlencode }}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Training Program · Tata Motors TNI{% endblock %}
+
+{% block content %}
+<div class="section">
+    <h5>{{ page_title }}</h5>
+    <p class="text-muted">{{ page_subtitle }}</p>
+    <form method="post" class="mt-4">
+        {% csrf_token %}
+        <div class="mb-3">
+            {{ form.name.label_tag }}
+            {{ form.name }}
+            {% if form.name.errors %}
+                <div class="text-danger">{{ form.name.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            {{ form.category.label_tag }}
+            {{ form.category }}
+            {% if form.category.errors %}
+                <div class="text-danger">{{ form.category.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            {{ form.description.label_tag }}
+            {{ form.description }}
+            {% if form.description.errors %}
+                <div class="text-danger">{{ form.description.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                {{ form.duration_hours.label_tag }}
+                {{ form.duration_hours }}
+                {% if form.duration_hours.errors %}
+                    <div class="text-danger">{{ form.duration_hours.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="col-md-4 mb-3">
+                {{ form.validity_period.label_tag }}
+                {{ form.validity_period }}
+                {% if form.validity_period.errors %}
+                    <div class="text-danger">{{ form.validity_period.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="col-md-4 mb-3 d-flex align-items-center">
+                <div class="form-check mt-4">
+                    {{ form.is_active }}
+                    {{ form.is_active.label_tag }}
+                </div>
+                {% if form.is_active.errors %}
+                    <div class="text-danger">{{ form.is_active.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+        <button type="submit" class="btn btn-secondary">Save</button>
+        <a href="{% url 'training_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

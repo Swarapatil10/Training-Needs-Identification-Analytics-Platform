@@ -1,0 +1,41 @@
+{% extends 'communications/communications_base.html' %}
+
+{% block comm_content %}
+<div class="comm-header">
+    <h4 class="mb-0 fw-bold text-dark">Sent Messages</h4>
+    <form method="get" class="d-flex" style="width: 300px;">
+        <input type="text" name="q" value="{{ query }}" class="form-control rounded-pill" placeholder="Search sent messages..." style="padding-left: 20px;">
+    </form>
+</div>
+
+<div class="comm-content">
+    {% if messages %}
+        {% for msg in messages %}
+        <a href="{% url 'communications:message_detail' msg.id %}" class="msg-list-item">
+            <div style="flex: 0 0 200px;">
+                <div class="fw-bold text-muted">
+                    To: {{ msg.recipient.get_full_name|default:msg.recipient.username }}
+                </div>
+            </div>
+            <div style="flex: 1; padding: 0 20px;">
+                <div class="fw-semibold text-muted mb-1">
+                    {{ msg.subject }}
+                </div>
+                <div class="text-muted small text-truncate" style="max-width: 500px;">
+                    {{ msg.body|striptags }}
+                </div>
+            </div>
+            <div style="flex: 0 0 120px; text-align: right;" class="text-muted small">
+                {{ msg.sent_at|date:"M d, Y" }}
+            </div>
+        </a>
+        {% endfor %}
+    {% else %}
+        <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted">
+            <i class="bi bi-send" style="font-size: 4rem; opacity: 0.3;"></i>
+            <h5 class="mt-3">No sent messages</h5>
+            <p>You haven't sent any messages yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

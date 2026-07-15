@@ -1,0 +1,65 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Django / local runtime files
+*.log
+*.tmp
+*.swp
+*.swo
+media/*
+<<<<<<< HEAD
+!media/
+!media/.gitkeep
+!media/uploads/
+!media/uploads/**
+!media/reports/
+!media/reports/**
+!media/cache/
+!media/cache/**
+=======
+!media/.gitkeep
+!media/uploads/
+!media/uploads/.gitkeep
+!media/reports/
+!media/reports/.gitkeep
+!media/cache/
+!media/cache/.gitkeep
+media/uploads/*
+media/reports/*
+media/cache/*
+>>>>>>> origin/main
+!media/uploads/.gitkeep
+!media/reports/.gitkeep
+!media/cache/.gitkeep
+staticfiles/
+
+# Environment and IDE settings
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.code-workspace
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Coverage / packaging
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
